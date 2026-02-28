@@ -6,7 +6,7 @@ import { useState } from "react";
 import { exportElementAsPNG } from "@/lib/exportUtils";
 
 interface DownloadButtonProps {
-  ktpRef: React.RefObject<HTMLDivElement>;
+  ktpRef: React.RefObject<HTMLDivElement | null>;
   filename: string;
   disabled?: boolean;
 }
