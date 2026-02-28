@@ -25,12 +25,13 @@ export function useGenerator() {
 
         const data = await res.json();
         
-        if (data.status === "SUCCEEDED" && data.imageUrl) {
+        if (data.status === "SUCCEEDED") {
           clearInterval(pollInterval);
-          setKtpPhoto(data.imageUrl);
-          setIsGenerating(false); // Done
+          setKtpPhoto(data.imageUrl || ""); 
+          setIsGenerating(false); 
         } else if (data.status === "FAILED") {
           clearInterval(pollInterval);
+          console.error("Wan Image failed:", data);
           setError("Duh, kamera Dukcapil rusak. Gagal generate foto.");
           setIsGenerating(false);
         }

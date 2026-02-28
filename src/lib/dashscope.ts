@@ -101,8 +101,15 @@ export async function checkImageJobStatus(taskId: string): Promise<{ status: "PE
   const status = data.output.task_status as "PENDING" | "SUCCEEDED" | "FAILED";
 
   if (status === "SUCCEEDED") {
-    // Different models might return results in different paths, typical is output.results[0].url
-    const imageUrl = data.output.results?.[0]?.url;
+    // According to DashScope Task API docs, result structure can vary
+    // Typically it's output.results[0].url but could also be output.task_metrics or just directly in output
+    let imageUrl = data.output?.results?.[0]?.url;
+    
+    // Attempt fallback to other possible payload structures for image tasks
+    if (!imageUrl && data.output?.image_url) {
+        imageUrl = data.output.image_url;
+    }
+    
     return { status, imageUrl };
   }
 
