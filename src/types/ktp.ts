@@ -23,6 +23,6 @@ export interface WanImageJobResponse {
 }
 
 export interface WanImagePollResponse {
-  status: "PENDING" | "SUCCEEDED" | "FAILED";
+  status: "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED";
   imageUrl?: string;
 }

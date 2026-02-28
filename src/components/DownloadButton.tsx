@@ -21,7 +21,7 @@ export function DownloadButton({ ktpRef, filename, disabled }: DownloadButtonPro
     try {
       await exportElementAsPNG(ktpRef.current, filename);
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Terjadi kesalahan saat download.");
+      alert(err instanceof Error ? err.message : "Unexpected download error.");
     } finally {
       setIsDownloading(false);
     }

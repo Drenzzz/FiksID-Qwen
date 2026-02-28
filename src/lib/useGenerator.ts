@@ -14,6 +14,14 @@ interface ApiErrorPayload {
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 120_000;
 
+function toRenderableImageUrl(sourceUrl: string): string {
+  if (sourceUrl.startsWith("data:")) {
+    return sourceUrl;
+  }
+
+  return `/api/image-proxy?url=${encodeURIComponent(sourceUrl)}`;
+}
+
 export function useGenerator() {
   const [phase, setPhase] = useState<GenerationPhase>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -91,7 +99,7 @@ export function useGenerator() {
         }
 
         const payload = (await response.json()) as {
-          status: "PENDING" | "SUCCEEDED" | "FAILED";
+          status: "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED";
           imageUrl?: string;
         };
 
@@ -148,7 +156,7 @@ export function useGenerator() {
         return;
       }
 
-      setKtpPhoto(imageUrl);
+      setKtpPhoto(toRenderableImageUrl(imageUrl));
       setPhase("success");
       setError(null);
     },

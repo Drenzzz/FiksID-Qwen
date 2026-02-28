@@ -76,7 +76,7 @@ export async function submitImageJob(visualPrompt: string): Promise<string> {
   return data.output.task_id;
 }
 
-export async function checkImageJobStatus(taskId: string): Promise<{ status: "PENDING" | "SUCCEEDED" | "FAILED"; imageUrl?: string }> {
+export async function checkImageJobStatus(taskId: string): Promise<{ status: "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED"; imageUrl?: string }> {
   const config = getAiProviderConfig();
 
   const response = await fetch(`${config.baseUrl}/api/v1/tasks/${taskId}`, {
@@ -92,7 +92,7 @@ export async function checkImageJobStatus(taskId: string): Promise<{ status: "PE
   }
 
   const data = await response.json();
-  const status = data.output.task_status as "PENDING" | "SUCCEEDED" | "FAILED";
+  const status = data.output.task_status as "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED";
 
   if (status === "SUCCEEDED") {
     let imageUrl = data.output?.results?.[0]?.url;

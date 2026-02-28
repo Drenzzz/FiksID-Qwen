@@ -3,16 +3,15 @@ import html2canvas from "html2canvas";
 export async function exportElementAsPNG(element: HTMLElement, filename: string): Promise<void> {
   try {
     const canvas = await html2canvas(element, {
-      scale: 2, // High resolution
-      useCORS: true, // Allow external images (Wan API output)
+      scale: 2,
+      useCORS: true,
       allowTaint: true,
       backgroundColor: "#a9c9e8",
-      logging: false, // Turn off noisy logs in console
+      logging: false,
     });
 
-    // Use toBlob instead of toDataURL for better memory management on large images
     canvas.toBlob((blob) => {
-      if (!blob) throw new Error("Gagal kompres gambar KTP.");
+      if (!blob) throw new Error("Failed to create PNG blob.");
 
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -25,6 +24,6 @@ export async function exportElementAsPNG(element: HTMLElement, filename: string)
     }, "image/png");
   } catch (error) {
     console.error("Canvas export failed:", error);
-    throw new Error("Gagal cetak KTP, mesin printernya macet.");
+    throw new Error("Failed to export KTP as PNG.");
   }
 }

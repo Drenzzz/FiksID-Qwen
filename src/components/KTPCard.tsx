@@ -44,7 +44,7 @@ export const KTPCard = forwardRef<HTMLDivElement, KTPCardProps>(
             <div className="w-[110px] h-[146px] bg-slate-200 border-2 border-slate-300 rounded overflow-hidden relative shadow-inner">
               {imageUrl && imageUrl.trim() !== "" ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={imageUrl} alt="KTP Photo" className="w-full h-full object-cover" crossOrigin="anonymous" />
+                <img src={imageUrl} alt="KTP Photo" className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 text-[10px] text-slate-400 text-center px-2">
                   <span className="text-xl mb-1">📷</span>

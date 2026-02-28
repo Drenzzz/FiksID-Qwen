@@ -16,6 +16,13 @@ export const pollQuerySchema = z.object({
   taskId: z.string().trim().min(1).max(128),
 });
 
+export const imageProxyQuerySchema = z.object({
+  url: z.string().url().max(4096).refine((value) => value.startsWith("https://"), {
+    message: "Image URL must use https protocol.",
+  }),
+});
+
 export type GenerateDataBody = z.infer<typeof generateDataBodySchema>;
 export type GenerateImageBody = z.infer<typeof generateImageBodySchema>;
 export type PollQuery = z.infer<typeof pollQuerySchema>;
+export type ImageProxyQuery = z.infer<typeof imageProxyQuerySchema>;
