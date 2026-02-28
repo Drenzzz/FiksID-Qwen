@@ -41,7 +41,7 @@ export function useGenerator() {
         }
         // If PENDING, do nothing, loop continues
       }, 2000);
-    } catch (err) {
+    } catch {
       setError("Koneksi ke Dukcapil Pusat terputus.");
       setIsGenerating(false);
     }
