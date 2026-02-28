@@ -22,7 +22,12 @@ export const imageProxyQuerySchema = z.object({
   }),
 });
 
+export const qrQuerySchema = z.object({
+  data: z.string().trim().min(1).max(4096),
+});
+
 export type GenerateDataBody = z.infer<typeof generateDataBodySchema>;
 export type GenerateImageBody = z.infer<typeof generateImageBodySchema>;
 export type PollQuery = z.infer<typeof pollQuerySchema>;
 export type ImageProxyQuery = z.infer<typeof imageProxyQuerySchema>;
+export type QrQuery = z.infer<typeof qrQuerySchema>;

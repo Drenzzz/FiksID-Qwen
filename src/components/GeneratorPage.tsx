@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CharacterForm } from "@/components/CharacterForm";
 import { ExampleCard } from "@/components/ExampleCard";
 import { KTPCard, TemplateStyle } from "@/components/KTPCard";
@@ -8,6 +8,7 @@ import { TemplateStyleSwitcher } from "@/components/TemplateStyleSwitcher";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { ViralCaptionGenerator } from "@/components/ViralCaptionGenerator";
 import { useGenerator } from "@/lib/useGenerator";
+import { buildCharacterProfilePayload, encodeCharacterProfilePayload } from "@/lib/profile-payload";
 import { DownloadButton } from "@/components/DownloadButton";
 import { ShareButton } from "@/components/ShareButton";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +18,25 @@ export function GeneratorPage() {
   const { generate, retryImage, phase, isGenerating, error, ktpData, ktpPhoto, characterName } = useGenerator();
   const [templateStyle, setTemplateStyle] = useState<TemplateStyle>("official");
   const ktpRef = useRef<HTMLDivElement>(null);
+
+  const profileUrl = useMemo(() => {
+    if (!ktpData || !characterName || typeof window === "undefined") {
+      return "";
+    }
+
+    const payload = buildCharacterProfilePayload(characterName, ktpData, ktpPhoto || undefined);
+    const encoded = encodeCharacterProfilePayload(payload);
+
+    return `${window.location.origin}/profile?p=${encoded}`;
+  }, [characterName, ktpData, ktpPhoto]);
+
+  const qrCodeImageUrl = useMemo(() => {
+    if (!profileUrl) {
+      return "";
+    }
+
+    return `/api/qr?data=${encodeURIComponent(profileUrl)}`;
+  }, [profileUrl]);
 
   const loadingLabel =
     phase === "generating-data"
@@ -114,6 +134,8 @@ export function GeneratorPage() {
                     data={ktpData}
                     imageUrl={ktpPhoto || undefined}
                     templateStyle={templateStyle}
+                    profileUrl={profileUrl || undefined}
+                    qrCodeDataUrl={qrCodeImageUrl || undefined}
                     className="transform transition-transform hover:scale-[1.02] cursor-default"
                   />
 
