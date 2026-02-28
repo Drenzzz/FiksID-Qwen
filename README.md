@@ -1,100 +1,56 @@
-# Next.js + Shadcn UI Template
+# FiksID
 
-A modern, performance-oriented Next.js template built with **Next.js 15+ (App Router)**, **Tailwind CSS v4**, and **Shadcn UI**. This template comes pre-configured with the latest features for optimal performance and developer experience.
+FiksID is an AI-powered web app that generates fictional Indonesian-style KTP cards from free-text character descriptions.
 
-![License](https://img.shields.io/github/license/Drenzzz/react-vite-shadcnui-template?color=blue) ![React](https://img.shields.io/badge/React-19.2.3-20232A?style=flat&logo=react&logoColor=61DAFB) ![Next.js](https://img.shields.io/badge/Next.js-16.1.6-black?style=flat&logo=next.js&logoColor=white) ![Tailwind CSS](https://img.shields.io/npm/v/tailwindcss?logo=tailwindcss&logoColor=white&label=tailwindcss&color=38B2AC)
+The app uses:
+- Qwen for structured character data generation
+- Wan for character portrait generation
+- Next.js App Router for frontend and API routes
 
-## Features
+## Tech Stack
 
-- **[Next.js 16](https://nextjs.org/)**: The React Framework for the Web (App Router).
-- **[Tailwind CSS v4](https://tailwindcss.com/)**: The latest utility-first CSS framework with the new Oxyge engine.
-- **[Shadcn UI](https://ui.shadcn.com/)**: Beautifully designed components built with Radix UI and Tailwind CSS.
-- **[React Compiler](https://react.dev/learn/react-compiler)**: Automatic memoization (enabled via `next.config.ts`).
-- **Path Aliases**: Clean imports using `@/` (e.g., `import { Button } from "@/components/ui/button"`).
-- **Dependabot**: Automated dependency updates pre-configured.
-- **ESLint**: Linting optimized for Next.js and React.
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS v4
+- shadcn/ui
+- pnpm
 
-## Getting Started
+## Environment Variables
 
-### Prerequisites
+Copy `.env.example` to `.env.local` and provide valid values.
 
-- Node.js 20+
-- pnpm (recommended) or npm/yarn
+Required:
+- `DASHSCOPE_API_KEY`
 
-### Installation
+Optional (with defaults):
+- `DASHSCOPE_BASE_URL` (default: `https://dashscope-intl.aliyuncs.com`)
+- `DASHSCOPE_QWEN_MODEL` (default: `qwen3-max`)
+- `DASHSCOPE_WAN_MODEL` (default: `wan2.2-t2i-plus`)
 
-1.  **Clone the repository**
-
-    ```bash
-    git clone https://github.com/Drenzzz/nextjs-shadcnui-template.git
-    cd nextjs-shadcnui-template
-    ```
-
-2.  **Install dependencies**
-
-    ```bash
-    pnpm install
-    ```
-
-3.  **Start development server**
-
-    ```bash
-    pnpm dev
-    ```
-
-## Usage
-
-### Adding Components
-
-This template is configured with `components.json`. You can add Shadcn components using the CLI:
+## Local Development
 
 ```bash
-npx shadcn@latest add button
+pnpm install
+pnpm dev
 ```
 
-or if you have pnpm:
+Open `http://localhost:3000`.
+
+## Quality Checks
 
 ```bash
-pnpm dlx shadcn@latest add button
+pnpm lint
+pnpm build
 ```
 
-### Path Aliases
+## API Routes
 
-Use the `@` alias to import files from the `src` directory:
+- `POST /api/generate-data`
+- `POST /api/generate-image`
+- `GET /api/generate-image/poll?taskId=...`
 
-```tsx
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-```
+## Notes
 
-### React Compiler
-
-The React Compiler is enabled in `next.config.ts`.
-
-## Project Structure
-
-```
-├── .github/              # GitHub Actions & Dependabot
-├── public/               # Static assets
-├── src/                  # Application source code
-│   ├── app/              # Next.js App Router headers
-│   │   ├── layout.tsx    # Root layout
-│   │   └── page.tsx      # Home page
-│   ├── components/       # UI components (Shadcn & others)
-│   │   └── ui/           # Shadcn primitive components
-│   └── lib/              # Utility functions (cn, etc.)
-├── components.json       # Shadcn CLI configuration
-├── eslint.config.mjs     # ESLint configuration
-├── next.config.ts        # Next.js configuration
-├── package.json          # Dependencies & scripts
-├── postcss.config.mjs    # PostCSS configuration
-└── tsconfig.json         # TypeScript configuration
-```
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## License
-
-This project is licensed under the MIT License.
+- Keep `DASHSCOPE_API_KEY` server-side only.
+- Wan model availability can differ by account and region. If image generation fails with `Model not exist`, set `DASHSCOPE_WAN_MODEL` to a model available in your DashScope project.
