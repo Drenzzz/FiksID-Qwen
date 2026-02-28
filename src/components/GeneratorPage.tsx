@@ -6,6 +6,7 @@ import { KTPCard } from "@/components/KTPCard";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { useGenerator } from "@/lib/useGenerator";
 import { DownloadButton } from "@/components/DownloadButton";
+import { ShareButton } from "@/components/ShareButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -111,6 +112,7 @@ export function GeneratorPage() {
 
                   <div className="flex items-center gap-4 w-full justify-center">
                     <DownloadButton ktpRef={ktpRef} filename={characterName} disabled={!ktpPhoto} />
+                    <ShareButton characterName={characterName} disabled={!ktpPhoto} />
                   </div>
 
                   {!ktpPhoto && (
