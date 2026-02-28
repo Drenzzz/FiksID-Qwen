@@ -1,94 +1,207 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CharacterInput, KTPData } from "@/types/ktp";
 
+type GenerationPhase = "idle" | "generating-data" | "submitting-image" | "polling-image" | "success" | "error";
+
+interface ApiErrorPayload {
+  error?: string;
+  code?: string;
+  requestId?: string;
+}
+
+const POLL_INTERVAL_MS = 2000;
+const POLL_TIMEOUT_MS = 120_000;
+
 export function useGenerator() {
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [phase, setPhase] = useState<GenerationPhase>("idle");
   const [error, setError] = useState<string | null>(null);
-  
   const [ktpData, setKtpData] = useState<KTPData | null>(null);
   const [ktpPhoto, setKtpPhoto] = useState<string | null>(null);
   const [characterName, setCharacterName] = useState<string>("");
 
-  const pollImageStatus = async (taskId: string) => {
+  const generationTokenRef = useRef(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const isGenerating = phase === "generating-data" || phase === "submitting-image" || phase === "polling-image";
+
+  const stopActiveRequests = useCallback(() => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopActiveRequests();
+    };
+  }, [stopActiveRequests]);
+
+  const parseErrorMessage = useCallback(async (response: Response, fallbackMessage: string) => {
+    let payload: ApiErrorPayload | null = null;
+
     try {
-      // Poll every 2 seconds
-      const pollInterval = setInterval(async () => {
-        const res = await fetch(`/api/generate-image/poll?taskId=${taskId}`);
-        
-        if (!res.ok) {
-          clearInterval(pollInterval);
-          setError("Gagal memeriksa status gambar KTP. Coba lagi.");
+      payload = (await response.json()) as ApiErrorPayload;
+    } catch {
+      payload = null;
+    }
+
+    if (!payload?.error) {
+      return fallbackMessage;
+    }
+
+    if (!payload.requestId) {
+      return payload.error;
+    }
+
+    return `${payload.error} (Request ID: ${payload.requestId})`;
+  }, []);
+
+  const wait = useCallback((durationMs: number, signal: AbortSignal) => {
+    return new Promise<void>((resolve, reject) => {
+      const timeout = window.setTimeout(resolve, durationMs);
+
+      signal.addEventListener(
+        "abort",
+        () => {
+          window.clearTimeout(timeout);
+          reject(new DOMException("Request cancelled", "AbortError"));
+        },
+        { once: true }
+      );
+    });
+  }, []);
+
+  const pollImageStatus = useCallback(
+    async (taskId: string, signal: AbortSignal, token: number): Promise<string> => {
+      const startedAt = Date.now();
+
+      while (Date.now() - startedAt < POLL_TIMEOUT_MS) {
+        if (signal.aborted || generationTokenRef.current !== token) {
+          throw new DOMException("Request cancelled", "AbortError");
+        }
+
+        const response = await fetch(`/api/generate-image/poll?taskId=${encodeURIComponent(taskId)}`, {
+          signal,
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          throw new Error(await parseErrorMessage(response, "Unable to check image job status."));
+        }
+
+        const payload = (await response.json()) as {
+          status: "PENDING" | "SUCCEEDED" | "FAILED";
+          imageUrl?: string;
+        };
+
+        if (payload.status === "SUCCEEDED") {
+          if (!payload.imageUrl) {
+            throw new Error("Image task succeeded but image URL is missing.");
+          }
+
+          return payload.imageUrl;
+        }
+
+        if (payload.status === "FAILED") {
+          throw new Error("Image generation failed on provider side.");
+        }
+
+        await wait(POLL_INTERVAL_MS, signal);
+      }
+
+      throw new Error("Image generation timed out. Please try again.");
+    },
+    [parseErrorMessage, wait]
+  );
+
+  const generate = useCallback(
+    async (input: CharacterInput) => {
+      generationTokenRef.current += 1;
+      const token = generationTokenRef.current;
+
+      stopActiveRequests();
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+
+      setPhase("generating-data");
+      setError(null);
+      setKtpData(null);
+      setKtpPhoto(null);
+      setCharacterName(input.name);
+
+      try {
+        const dataResponse = await fetch("/api/generate-data", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+          signal: controller.signal,
+        });
+
+        if (!dataResponse.ok) {
+          throw new Error(await parseErrorMessage(dataResponse, "Failed to generate character identity data."));
+        }
+
+        const generatedData = (await dataResponse.json()) as KTPData;
+
+        if (generationTokenRef.current !== token) {
           return;
         }
 
-        const data = await res.json();
-        
-        if (data.status === "SUCCEEDED") {
-          clearInterval(pollInterval);
-          if (!data.imageUrl) {
-             console.error("Wan generation succeeded but returned empty image URL:", data);
-             setError("Berhasil foto, tapi tukang cucinya kabur (Image URL kosong).");
-          }
-          setKtpPhoto(data.imageUrl || ""); 
-          setIsGenerating(false); 
-        } else if (data.status === "FAILED") {
-          clearInterval(pollInterval);
-          console.error("Wan Image failed:", data);
-          setError("Duh, kamera Dukcapil rusak. Gagal generate foto.");
-          setIsGenerating(false);
+        setKtpData(generatedData);
+        setPhase("submitting-image");
+
+        const imageResponse = await fetch("/api/generate-image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ visualPrompt: generatedData.visualPrompt }),
+          signal: controller.signal,
+        });
+
+        if (!imageResponse.ok) {
+          throw new Error(await parseErrorMessage(imageResponse, "Failed to start image generation job."));
         }
-        // If PENDING, do nothing, loop continues
-      }, 2000);
-    } catch {
-      setError("Koneksi ke Dukcapil Pusat terputus.");
-      setIsGenerating(false);
-    }
-  };
 
-  const generate = async (input: CharacterInput) => {
-    setIsGenerating(true);
-    setError(null);
-    setKtpData(null);
-    setKtpPhoto(null);
-    setCharacterName(input.name);
+        const { taskId } = (await imageResponse.json()) as { taskId: string };
 
-    try {
-      // Step 1: Generate JSON Data (Qwen)
-      const dataRes = await fetch("/api/generate-data", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(input),
-      });
+        if (!taskId) {
+          throw new Error("Image generation job ID is missing.");
+        }
 
-      if (!dataRes.ok) throw new Error("Gagal ngarang identitas. Qwen lagi ngambek.");
-      
-      const generatedData: KTPData = await dataRes.json();
-      setKtpData(generatedData);
+        if (generationTokenRef.current !== token) {
+          return;
+        }
 
-      // Step 2: Submit Image Job (Wan) using the visualPrompt from Qwen
-      const imageRes = await fetch("/api/generate-image", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ visualPrompt: generatedData.visualPrompt }),
-      });
+        setPhase("polling-image");
 
-      if (!imageRes.ok) throw new Error("Gagal motret muka karakter. Wan lagi tidur.");
+        const imageUrl = await pollImageStatus(taskId, controller.signal, token);
 
-      const { taskId } = await imageRes.json();
+        if (generationTokenRef.current !== token) {
+          return;
+        }
 
-      // Step 3: Poll for Image
-      await pollImageStatus(taskId);
+        setKtpPhoto(imageUrl);
+        setPhase("success");
+      } catch (caughtError) {
+        if (controller.signal.aborted || generationTokenRef.current !== token) {
+          return;
+        }
 
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Terjadi kesalahan super aneh.");
-      setIsGenerating(false);
-    }
-  };
+        const message = caughtError instanceof Error ? caughtError.message : "Unexpected generation error.";
+        setError(message);
+        setPhase("error");
+      } finally {
+        if (abortControllerRef.current === controller) {
+          abortControllerRef.current = null;
+        }
+      }
+    },
+    [parseErrorMessage, pollImageStatus, stopActiveRequests]
+  );
 
   return {
     generate,
+    phase,
     isGenerating,
     error,
     ktpData,
