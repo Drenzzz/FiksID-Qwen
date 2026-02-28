@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { CharacterForm } from "@/components/CharacterForm";
+import { ExampleCard } from "@/components/ExampleCard";
 import { KTPCard } from "@/components/KTPCard";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { useGenerator } from "@/lib/useGenerator";
@@ -56,6 +57,7 @@ export function GeneratorPage() {
 
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start max-w-6xl mx-auto">
           <section className="flex flex-col gap-6">
+            {!isGenerating && !ktpData && <ExampleCard onUseExample={generate} disabled={isGenerating} />}
             <CharacterForm onSubmit={generate} isLoading={isGenerating} />
           </section>
 
