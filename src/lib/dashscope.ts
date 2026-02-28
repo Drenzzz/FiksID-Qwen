@@ -56,7 +56,7 @@ export async function submitImageJob(visualPrompt: string): Promise<string> {
       "Authorization": `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: "wan2.2-t2i-plus", // Per blueprint
+      model: "wan2.6-t2i", 
       input: {
         prompt: visualPrompt,
       },
