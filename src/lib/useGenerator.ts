@@ -115,6 +115,46 @@ export function useGenerator() {
     [parseErrorMessage, wait]
   );
 
+  const requestImageForPrompt = useCallback(
+    async (visualPrompt: string, token: number, controller: AbortController) => {
+      setPhase("submitting-image");
+
+      const imageResponse = await fetch("/api/generate-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ visualPrompt }),
+        signal: controller.signal,
+      });
+
+      if (!imageResponse.ok) {
+        throw new Error(await parseErrorMessage(imageResponse, "Failed to start image generation job."));
+      }
+
+      const { taskId } = (await imageResponse.json()) as { taskId: string };
+
+      if (!taskId) {
+        throw new Error("Image generation job ID is missing.");
+      }
+
+      if (generationTokenRef.current !== token) {
+        return;
+      }
+
+      setPhase("polling-image");
+
+      const imageUrl = await pollImageStatus(taskId, controller.signal, token);
+
+      if (generationTokenRef.current !== token) {
+        return;
+      }
+
+      setKtpPhoto(imageUrl);
+      setPhase("success");
+      setError(null);
+    },
+    [parseErrorMessage, pollImageStatus]
+  );
+
   const generate = useCallback(
     async (input: CharacterInput) => {
       generationTokenRef.current += 1;
@@ -149,39 +189,12 @@ export function useGenerator() {
         }
 
         setKtpData(generatedData);
-        setPhase("submitting-image");
-
-        const imageResponse = await fetch("/api/generate-image", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ visualPrompt: generatedData.visualPrompt }),
-          signal: controller.signal,
-        });
-
-        if (!imageResponse.ok) {
-          throw new Error(await parseErrorMessage(imageResponse, "Failed to start image generation job."));
-        }
-
-        const { taskId } = (await imageResponse.json()) as { taskId: string };
-
-        if (!taskId) {
-          throw new Error("Image generation job ID is missing.");
-        }
 
         if (generationTokenRef.current !== token) {
           return;
         }
 
-        setPhase("polling-image");
-
-        const imageUrl = await pollImageStatus(taskId, controller.signal, token);
-
-        if (generationTokenRef.current !== token) {
-          return;
-        }
-
-        setKtpPhoto(imageUrl);
-        setPhase("success");
+        await requestImageForPrompt(generatedData.visualPrompt, token, controller);
       } catch (caughtError) {
         if (controller.signal.aborted || generationTokenRef.current !== token) {
           return;
@@ -196,11 +209,44 @@ export function useGenerator() {
         }
       }
     },
-    [parseErrorMessage, pollImageStatus, stopActiveRequests]
+    [parseErrorMessage, requestImageForPrompt, stopActiveRequests]
   );
+
+  const retryImage = useCallback(async () => {
+    if (!ktpData?.visualPrompt) {
+      setError("Visual prompt is missing. Please generate data again.");
+      return;
+    }
+
+    generationTokenRef.current += 1;
+    const token = generationTokenRef.current;
+
+    stopActiveRequests();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    setError(null);
+    setKtpPhoto(null);
+
+    try {
+      await requestImageForPrompt(ktpData.visualPrompt, token, controller);
+    } catch (caughtError) {
+      if (controller.signal.aborted || generationTokenRef.current !== token) {
+        return;
+      }
+
+      const message = caughtError instanceof Error ? caughtError.message : "Unexpected image retry error.";
+      setError(message);
+      setPhase("error");
+    } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
+    }
+  }, [ktpData?.visualPrompt, requestImageForPrompt, stopActiveRequests]);
 
   return {
     generate,
+    retryImage,
     phase,
     isGenerating,
     error,

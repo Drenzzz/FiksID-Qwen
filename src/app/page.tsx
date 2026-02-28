@@ -7,10 +7,18 @@ import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { useGenerator } from "@/lib/useGenerator";
 import { DownloadButton } from "@/components/DownloadButton";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 export default function Home() {
-  const { generate, isGenerating, error, ktpData, ktpPhoto, characterName } = useGenerator();
+  const { generate, retryImage, phase, isGenerating, error, ktpData, ktpPhoto, characterName } = useGenerator();
   const ktpRef = useRef<HTMLDivElement>(null);
+
+  const loadingLabel =
+    phase === "generating-data"
+      ? "Generating structured identity data..."
+      : phase === "submitting-image"
+        ? "Submitting image generation request..."
+        : "Waiting for image rendering...";
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-blue-200">
@@ -76,7 +84,7 @@ export default function Home() {
                 <div className="flex flex-col items-center gap-6 w-full">
                   <LoadingSkeleton />
                   <div className="text-sm font-medium animate-pulse text-blue-600 bg-blue-50 px-4 py-2 rounded-full shadow-sm border border-blue-100">
-                    Memanggil jin dari server Alibaba Cloud...
+                    {loadingLabel}
                   </div>
                 </div>
               )}
@@ -84,8 +92,13 @@ export default function Home() {
               {/* State 3: Error */}
               {error && !isGenerating && (
                 <div className="text-center p-6 bg-red-50 border-2 border-red-200 text-red-600 rounded-xl w-full max-w-[450px]">
-                  <p className="font-bold mb-1">Dukcapil Error:</p>
+                  <p className="font-bold mb-1">Generation Error:</p>
                   <p className="text-sm">{error}</p>
+                  {ktpData && (
+                    <Button onClick={retryImage} className="mt-4" variant="outline">
+                      Retry Image Generation
+                    </Button>
+                  )}
                 </div>
               )}
 
@@ -108,9 +121,16 @@ export default function Home() {
                   </div>
                   
                   {!ktpPhoto && (
-                    <p className="text-xs text-orange-600 font-medium bg-orange-50 px-3 py-1 rounded-full border border-orange-200 animate-pulse text-center">
-                      Foto KTP sedang dicetak Wan... Tunggu 5 detik lagi.
-                    </p>
+                    <div className="flex flex-col items-center gap-2">
+                      <p className="text-xs text-orange-600 font-medium bg-orange-50 px-3 py-1 rounded-full border border-orange-200 animate-pulse text-center">
+                        Image rendering is still in progress. You can retry if it stalls.
+                      </p>
+                      {!isGenerating && (
+                        <Button onClick={retryImage} variant="outline" size="sm">
+                          Retry Image
+                        </Button>
+                      )}
+                    </div>
                   )}
                 </div>
               )}
