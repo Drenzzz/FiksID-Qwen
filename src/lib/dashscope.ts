@@ -1,23 +1,17 @@
 import { KTPData } from "../types/ktp";
-
-const QWEN_URL = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions";
-const WAN_IMAGE_URL = "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis";
-const DASHSCOPE_TASK_URL = "https://dashscope-intl.aliyuncs.com/api/v1/tasks";
+import { getAiProviderConfig } from "@/lib/ai-config";
 
 export async function generateKTPData(systemPrompt: string, userPrompt: string): Promise<KTPData> {
-  const apiKey = process.env.DASHSCOPE_API_KEY;
-  if (!apiKey) {
-    throw new Error("DASHSCOPE_API_KEY is missing in environment variables.");
-  }
+  const config = getAiProviderConfig();
 
-  const response = await fetch(QWEN_URL, {
+  const response = await fetch(`${config.baseUrl}/compatible-mode/v1/chat/completions`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": `Bearer ${apiKey}`,
+      "Authorization": `Bearer ${config.apiKey}`,
     },
     body: JSON.stringify({
-      model: "qwen3-max",
+      model: config.qwenModel,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt },
@@ -43,20 +37,17 @@ export async function generateKTPData(systemPrompt: string, userPrompt: string):
 }
 
 export async function submitImageJob(visualPrompt: string): Promise<string> {
-  const apiKey = process.env.DASHSCOPE_API_KEY;
-  if (!apiKey) {
-    throw new Error("DASHSCOPE_API_KEY is missing in environment variables.");
-  }
+  const config = getAiProviderConfig();
 
-  const response = await fetch(WAN_IMAGE_URL, {
+  const response = await fetch(`${config.baseUrl}/api/v1/services/aigc/text2image/image-synthesis`, {
     method: "POST",
     headers: {
       "X-DashScope-Async": "enable",
       "Content-Type": "application/json",
-      "Authorization": `Bearer ${apiKey}`,
+      "Authorization": `Bearer ${config.apiKey}`,
     },
     body: JSON.stringify({
-      model: "wan-t2i-turbo", // Switch to older/more stable version if available on intl
+      model: config.wanModel,
       input: {
         prompt: visualPrompt,
       },
@@ -80,15 +71,12 @@ export async function submitImageJob(visualPrompt: string): Promise<string> {
 }
 
 export async function checkImageJobStatus(taskId: string): Promise<{ status: "PENDING" | "SUCCEEDED" | "FAILED"; imageUrl?: string }> {
-  const apiKey = process.env.DASHSCOPE_API_KEY;
-  if (!apiKey) {
-    throw new Error("DASHSCOPE_API_KEY is missing in environment variables.");
-  }
+  const config = getAiProviderConfig();
 
-  const response = await fetch(`${DASHSCOPE_TASK_URL}/${taskId}`, {
+  const response = await fetch(`${config.baseUrl}/api/v1/tasks/${taskId}`, {
     method: "GET",
     headers: {
-      "Authorization": `Bearer ${apiKey}`,
+      "Authorization": `Bearer ${config.apiKey}`,
     },
   });
 
