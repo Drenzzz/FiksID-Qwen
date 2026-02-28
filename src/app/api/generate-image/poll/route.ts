@@ -2,9 +2,12 @@ import { NextResponse } from "next/server";
 import { checkImageJobStatus } from "@/lib/dashscope";
 import { pollQuerySchema } from "@/lib/api-schemas";
 import { toErrorResponse } from "@/lib/api-errors";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export async function GET(req: Request) {
   try {
+    enforceRateLimit(req, "generate-image-poll", { windowMs: 60_000, limit: 120 });
+
     const { searchParams } = new URL(req.url);
     const parsedQuery = pollQuerySchema.safeParse({ taskId: searchParams.get("taskId") });
 

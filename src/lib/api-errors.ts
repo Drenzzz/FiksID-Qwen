@@ -1,5 +1,6 @@
 type ApiErrorCode =
   | "BAD_REQUEST"
+  | "RATE_LIMITED"
   | "INTERNAL_ERROR"
   | "DASHSCOPE_HTTP_ERROR"
   | "DASHSCOPE_BAD_PAYLOAD";

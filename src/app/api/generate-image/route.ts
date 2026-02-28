@@ -2,9 +2,12 @@ import { NextResponse } from "next/server";
 import { submitImageJob } from "@/lib/dashscope";
 import { generateImageBodySchema } from "@/lib/api-schemas";
 import { toErrorResponse } from "@/lib/api-errors";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   try {
+    enforceRateLimit(req, "generate-image", { windowMs: 60_000, limit: 10 });
+
     const body = await req.json();
     const parsedBody = generateImageBodySchema.safeParse(body);
 

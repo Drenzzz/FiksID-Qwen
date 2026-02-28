@@ -3,9 +3,12 @@ import { generateKTPData } from "@/lib/dashscope";
 import { generateSystemPrompt, generateUserPrompt } from "@/lib/prompts";
 import { generateDataBodySchema } from "@/lib/api-schemas";
 import { toErrorResponse } from "@/lib/api-errors";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   try {
+    enforceRateLimit(req, "generate-data", { windowMs: 60_000, limit: 10 });
+
     const body = await req.json();
     const parsedBody = generateDataBodySchema.safeParse(body);
 
