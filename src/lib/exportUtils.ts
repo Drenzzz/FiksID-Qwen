@@ -6,7 +6,7 @@ export async function exportElementAsPNG(element: HTMLElement, filename: string)
       scale: 2, // High resolution
       useCORS: true, // Allow external images (Wan API output)
       allowTaint: true,
-      backgroundColor: null,
+      backgroundColor: "#a9c9e8",
       logging: false, // Turn off noisy logs in console
     });
 
