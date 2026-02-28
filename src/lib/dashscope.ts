@@ -1,8 +1,8 @@
 import { KTPData } from "../types/ktp";
 
-const QWEN_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions";
-const WAN_IMAGE_URL = "https://dashscope.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis";
-const DASHSCOPE_TASK_URL = "https://dashscope.aliyuncs.com/api/v1/tasks";
+const QWEN_URL = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions";
+const WAN_IMAGE_URL = "https://dashscope-intl.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis";
+const DASHSCOPE_TASK_URL = "https://dashscope-intl.aliyuncs.com/api/v1/tasks";
 
 export async function generateKTPData(systemPrompt: string, userPrompt: string): Promise<KTPData> {
   const apiKey = process.env.DASHSCOPE_API_KEY;
