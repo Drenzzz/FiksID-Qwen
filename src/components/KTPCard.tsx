@@ -13,28 +13,53 @@ const templateStyleConfig: Record<
     containerClassName: string;
     backgroundImage: string;
     accentClassName: string;
+    headerClassName: string;
+    bloodClassName: string;
+    weaknessClassName: string;
+    watermarkClassName: string;
+    overlayClassName: string;
   }
 > = {
   official: {
     containerClassName: "text-black border-[#a9c9e8]/90",
     backgroundImage: "url('/ktp-template.svg')",
     accentClassName: "text-blue-950",
+    headerClassName: "text-black border-black/20",
+    bloodClassName: "bg-red-500 text-white",
+    weaknessClassName: "text-red-700/80",
+    watermarkClassName: "opacity-40",
+    overlayClassName: "opacity-10",
   },
   retro: {
-    containerClassName: "text-[#2f1f13] border-[#d8b48c]",
+    containerClassName: "text-[#2f1f13] border-[#c99663]",
     backgroundImage: "linear-gradient(135deg, #f5e2c5 0%, #e6c49f 52%, #d6ab82 100%)",
     accentClassName: "text-[#5b3313]",
+    headerClassName: "text-[#4a2a12] border-[#5b3313]/25",
+    bloodClassName: "bg-[#6a3d1f] text-[#f6e1c3]",
+    weaknessClassName: "text-[#7e2f0f]",
+    watermarkClassName: "opacity-25",
+    overlayClassName: "opacity-0",
   },
   glitch: {
-    containerClassName: "text-black border-[#8fd3ff]",
+    containerClassName: "text-slate-100 border-[#7d8cff]",
     backgroundImage:
-      "linear-gradient(120deg, #c9f2ff 0%, #f7e0ff 36%, #dfffe8 68%, #b7d9ff 100%), repeating-linear-gradient(90deg, rgba(0, 255, 255, 0.08) 0px, rgba(0, 255, 255, 0.08) 4px, transparent 4px, transparent 8px)",
-    accentClassName: "text-[#2d00aa]",
+      "linear-gradient(120deg, #0e1424 0%, #27123c 36%, #10203a 68%, #17233f 100%), repeating-linear-gradient(90deg, rgba(255, 0, 255, 0.15) 0px, rgba(255, 0, 255, 0.15) 3px, transparent 3px, transparent 7px)",
+    accentClassName: "text-cyan-200",
+    headerClassName: "text-[#e3f5ff] border-cyan-300/25",
+    bloodClassName: "bg-fuchsia-600 text-white",
+    weaknessClassName: "text-fuchsia-300",
+    watermarkClassName: "opacity-60 text-cyan-200",
+    overlayClassName: "opacity-30",
   },
   "neon-ramadan": {
-    containerClassName: "text-[#062a23] border-[#1ec98c]",
-    backgroundImage: "linear-gradient(135deg, #c7ffe8 0%, #85f1c4 42%, #32d49d 100%)",
-    accentClassName: "text-[#0a5b47]",
+    containerClassName: "text-emerald-50 border-[#16a34a]",
+    backgroundImage: "linear-gradient(135deg, #022c22 0%, #0f7a54 42%, #22c55e 100%)",
+    accentClassName: "text-emerald-100",
+    headerClassName: "text-[#d1fae5] border-emerald-200/35",
+    bloodClassName: "bg-emerald-500 text-emerald-50",
+    weaknessClassName: "text-emerald-100",
+    watermarkClassName: "opacity-50 text-emerald-100",
+    overlayClassName: "opacity-20",
   },
 };
 
@@ -64,12 +89,12 @@ export const KTPCard = forwardRef<HTMLDivElement, KTPCardProps>(
           backgroundPosition: "center",
         }}
       >
-        <div className="absolute inset-0 opacity-10 flex items-center justify-center pointer-events-none">
+        <div className={cn("absolute inset-0 flex items-center justify-center pointer-events-none", styleConfig.overlayClassName)}>
           <div className="w-[300px] h-[300px] rounded-full border-[20px] border-white/40 absolute -top-[50px] -right-[50px]" />
           <div className="w-[150px] h-[150px] rounded-full border-[10px] border-white/40 absolute bottom-[20px] -left-[20px]" />
         </div>
 
-        <div className="text-center font-bold tracking-widest text-sm mb-4 border-b border-black/20 pb-1 z-10">
+        <div className={cn("text-center font-bold tracking-widest text-sm mb-4 border-b pb-1 z-10", styleConfig.headerClassName)}>
           <h2 className="uppercase">PROVINSI SEMESTA FIKSI</h2>
           <h1 className="uppercase text-lg leading-tight">KARTU TANDA PENDUDUK (KTP)</h1>
         </div>
@@ -90,7 +115,7 @@ export const KTPCard = forwardRef<HTMLDivElement, KTPCardProps>(
 
             <div className="text-[9px] uppercase font-bold mt-1 text-center w-full">
               <span className="opacity-70">Gol. Darah</span>
-              <div className="bg-red-500 text-white rounded px-1 mt-0.5 text-xs">{data.golonganDarah}</div>
+              <div className={cn("rounded px-1 mt-0.5 text-xs", styleConfig.bloodClassName)}>{data.golonganDarah}</div>
             </div>
 
             <div className="mt-auto opacity-50 flex items-center justify-center pt-2">
@@ -115,7 +140,7 @@ export const KTPCard = forwardRef<HTMLDivElement, KTPCardProps>(
               <span className="capitalize">{data.pekerjaan}</span>
 
               <span className="opacity-70">Kelemahan</span>
-              <span className="capitalize text-red-700/80">{data.kelemahanFatal}</span>
+              <span className={cn("capitalize", styleConfig.weaknessClassName)}>{data.kelemahanFatal}</span>
 
               <span className="opacity-70">Zodiak Fiksi</span>
               <span className="capitalize">{data.zodiakAlternatif}</span>
@@ -137,7 +162,7 @@ export const KTPCard = forwardRef<HTMLDivElement, KTPCardProps>(
             </div>
           </div>
 
-          <div className="absolute bottom-0 right-0 opacity-40 flex flex-col items-end pointer-events-none">
+          <div className={cn("absolute bottom-0 right-0 flex flex-col items-end pointer-events-none", styleConfig.watermarkClassName)}>
             <QrCode className="w-8 h-8 mb-1" />
             <span className="text-[6px] font-mono tracking-widest">FIKSID-GEN</span>
             <span className="text-[6px] font-mono tracking-widest">Generated by FiksID</span>
