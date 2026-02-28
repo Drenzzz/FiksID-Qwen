@@ -56,7 +56,7 @@ export async function submitImageJob(visualPrompt: string): Promise<string> {
       "Authorization": `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: "wan2.6-t2i", 
+      model: "wan-t2i-turbo", // Switch to older/more stable version if available on intl
       input: {
         prompt: visualPrompt,
       },
@@ -101,16 +101,25 @@ export async function checkImageJobStatus(taskId: string): Promise<{ status: "PE
   const status = data.output.task_status as "PENDING" | "SUCCEEDED" | "FAILED";
 
   if (status === "SUCCEEDED") {
-    // According to DashScope Task API docs, result structure can vary
-    // Typically it's output.results[0].url but could also be output.task_metrics or just directly in output
     let imageUrl = data.output?.results?.[0]?.url;
     
-    // Attempt fallback to other possible payload structures for image tasks
     if (!imageUrl && data.output?.image_url) {
         imageUrl = data.output.image_url;
     }
     
+    if (!imageUrl && data.output?.results?.[0]?.b64_image) {
+        imageUrl = `data:image/png;base64,${data.output.results[0].b64_image}`;
+    }
+
+    if (!imageUrl) {
+      console.warn("Wan API succeeded but no valid image field found in payload:", JSON.stringify(data));
+    }
+    
     return { status, imageUrl };
+  }
+
+  if (status === "FAILED") {
+     console.error("Wan API task failed. Payload:", JSON.stringify(data));
   }
 
   return { status };

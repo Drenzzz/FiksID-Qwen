@@ -27,6 +27,10 @@ export function useGenerator() {
         
         if (data.status === "SUCCEEDED") {
           clearInterval(pollInterval);
+          if (!data.imageUrl) {
+             console.error("Wan generation succeeded but returned empty image URL:", data);
+             setError("Berhasil foto, tapi tukang cucinya kabur (Image URL kosong).");
+          }
           setKtpPhoto(data.imageUrl || ""); 
           setIsGenerating(false); 
         } else if (data.status === "FAILED") {
