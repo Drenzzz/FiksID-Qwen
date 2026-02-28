@@ -5,6 +5,7 @@ import { CharacterForm } from "@/components/CharacterForm";
 import { ExampleCard } from "@/components/ExampleCard";
 import { KTPCard } from "@/components/KTPCard";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
+import { ViralCaptionGenerator } from "@/components/ViralCaptionGenerator";
 import { useGenerator } from "@/lib/useGenerator";
 import { DownloadButton } from "@/components/DownloadButton";
 import { ShareButton } from "@/components/ShareButton";
@@ -116,6 +117,8 @@ export function GeneratorPage() {
                     <DownloadButton ktpRef={ktpRef} filename={characterName} disabled={!ktpPhoto} />
                     <ShareButton characterName={characterName} disabled={!ktpPhoto} />
                   </div>
+
+                  <ViralCaptionGenerator name={characterName} data={ktpData} disabled={!ktpPhoto} />
 
                   {!ktpPhoto && (
                     <div className="flex flex-col items-center gap-2">
