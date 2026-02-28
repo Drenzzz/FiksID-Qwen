@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { checkImageJobStatus } from "@/lib/dashscope";
 import { pollQuerySchema } from "@/lib/api-schemas";
+import { toErrorResponse } from "@/lib/api-errors";
 
 export async function GET(req: Request) {
   try {
@@ -9,7 +10,12 @@ export async function GET(req: Request) {
 
     if (!parsedQuery.success) {
       return NextResponse.json(
-        { error: "Invalid query parameter.", issues: parsedQuery.error.flatten() },
+        {
+          error: "Invalid query parameter.",
+          code: "BAD_REQUEST",
+          retriable: false,
+          details: parsedQuery.error.flatten(),
+        },
         { status: 400 }
       );
     }
@@ -18,8 +24,7 @@ export async function GET(req: Request) {
 
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
-    console.error("Error in /api/generate-image/poll:", error);
-    const errorMessage = error instanceof Error ? error.message : "Internal Server Error";
-    return NextResponse.json({ error: errorMessage }, { status: 500 });
+    const mappedError = toErrorResponse(error);
+    return NextResponse.json(mappedError.body, { status: mappedError.status });
   }
 }

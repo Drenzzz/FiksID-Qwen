@@ -1,5 +1,6 @@
 import { KTPData } from "../types/ktp";
 import { getAiProviderConfig } from "@/lib/ai-config";
+import { ApiError, createProviderHttpError } from "@/lib/api-errors";
 
 export async function generateKTPData(systemPrompt: string, userPrompt: string): Promise<KTPData> {
   const config = getAiProviderConfig();
@@ -23,7 +24,7 @@ export async function generateKTPData(systemPrompt: string, userPrompt: string):
 
   if (!response.ok) {
     const errorData = await response.text();
-    throw new Error(`Qwen API error: ${response.status} - ${errorData}`);
+    throw createProviderHttpError("qwen", response.status, errorData);
   }
 
   const data = await response.json();
@@ -32,7 +33,10 @@ export async function generateKTPData(systemPrompt: string, userPrompt: string):
     const parsed: KTPData = JSON.parse(contentStr);
     return parsed;
   } catch (error) {
-    throw new Error("Failed to parse Qwen JSON response: " + (error as Error).message);
+    throw new ApiError("Qwen returned malformed JSON content.", 502, "DASHSCOPE_BAD_PAYLOAD", true, {
+      service: "qwen",
+      parseError: error instanceof Error ? error.message : "unknown",
+    });
   }
 }
 
@@ -59,12 +63,14 @@ export async function submitImageJob(visualPrompt: string): Promise<string> {
 
   if (!response.ok) {
     const errorData = await response.text();
-    throw new Error(`Wan Image API error: ${response.status} - ${errorData}`);
+    throw createProviderHttpError("wan-image", response.status, errorData);
   }
 
   const data = await response.json();
   if (!data.output || !data.output.task_id) {
-    throw new Error("Failed to get task_id from Wan Image API: " + JSON.stringify(data));
+    throw new ApiError("Wan image response missing task id.", 502, "DASHSCOPE_BAD_PAYLOAD", true, {
+      service: "wan-image",
+    });
   }
 
   return data.output.task_id;
@@ -82,7 +88,7 @@ export async function checkImageJobStatus(taskId: string): Promise<{ status: "PE
 
   if (!response.ok) {
     const errorData = await response.text();
-    throw new Error(`Wan Task Check API error: ${response.status} - ${errorData}`);
+    throw createProviderHttpError("wan-task", response.status, errorData);
   }
 
   const data = await response.json();
@@ -100,14 +106,12 @@ export async function checkImageJobStatus(taskId: string): Promise<{ status: "PE
     }
 
     if (!imageUrl) {
-      console.warn("Wan API succeeded but no valid image field found in payload:", JSON.stringify(data));
+      throw new ApiError("Wan task succeeded without image URL.", 502, "DASHSCOPE_BAD_PAYLOAD", true, {
+        service: "wan-task",
+      });
     }
-    
-    return { status, imageUrl };
-  }
 
-  if (status === "FAILED") {
-     console.error("Wan API task failed. Payload:", JSON.stringify(data));
+    return { status, imageUrl };
   }
 
   return { status };
