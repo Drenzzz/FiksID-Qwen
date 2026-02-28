@@ -1,19 +1,20 @@
 import { NextResponse } from "next/server";
 import { checkImageJobStatus } from "@/lib/dashscope";
+import { pollQuerySchema } from "@/lib/api-schemas";
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
-    const taskId = searchParams.get("taskId");
+    const parsedQuery = pollQuerySchema.safeParse({ taskId: searchParams.get("taskId") });
 
-    if (!taskId) {
+    if (!parsedQuery.success) {
       return NextResponse.json(
-        { error: "Missing required query parameter: taskId." },
+        { error: "Invalid query parameter.", issues: parsedQuery.error.flatten() },
         { status: 400 }
       );
     }
 
-    const result = await checkImageJobStatus(taskId);
+    const result = await checkImageJobStatus(parsedQuery.data.taskId);
 
     return NextResponse.json(result, { status: 200 });
   } catch (error) {

@@ -1,21 +1,24 @@
 import { NextResponse } from "next/server";
 import { generateKTPData } from "@/lib/dashscope";
 import { generateSystemPrompt, generateUserPrompt } from "@/lib/prompts";
-import { CharacterInput } from "@/types/ktp";
+import { generateDataBodySchema } from "@/lib/api-schemas";
 
 export async function POST(req: Request) {
   try {
-    const body: CharacterInput = await req.json();
+    const body = await req.json();
+    const parsedBody = generateDataBodySchema.safeParse(body);
 
-    if (!body.name || !body.description || !body.theme) {
+    if (!parsedBody.success) {
       return NextResponse.json(
-        { error: "Missing required fields: name, description, or theme." },
+        { error: "Invalid request body.", issues: parsedBody.error.flatten() },
         { status: 400 }
       );
     }
 
-    const systemPrompt = generateSystemPrompt(body.theme);
-    const userPrompt = generateUserPrompt(body.name, body.description);
+    const payload = parsedBody.data;
+
+    const systemPrompt = generateSystemPrompt(payload.theme);
+    const userPrompt = generateUserPrompt(payload.name, payload.description);
 
     const ktpData = await generateKTPData(systemPrompt, userPrompt);
 

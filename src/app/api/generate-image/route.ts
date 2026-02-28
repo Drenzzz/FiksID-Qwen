@@ -1,18 +1,20 @@
 import { NextResponse } from "next/server";
 import { submitImageJob } from "@/lib/dashscope";
+import { generateImageBodySchema } from "@/lib/api-schemas";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
+    const parsedBody = generateImageBodySchema.safeParse(body);
 
-    if (!body.visualPrompt) {
+    if (!parsedBody.success) {
       return NextResponse.json(
-        { error: "Missing required field: visualPrompt." },
+        { error: "Invalid request body.", issues: parsedBody.error.flatten() },
         { status: 400 }
       );
     }
 
-    const taskId = await submitImageJob(body.visualPrompt);
+    const taskId = await submitImageJob(parsedBody.data.visualPrompt);
 
     return NextResponse.json({ taskId }, { status: 200 });
   } catch (error) {
