@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { CharacterForm } from "@/components/CharacterForm";
 import { ExampleCard } from "@/components/ExampleCard";
-import { KTPCard } from "@/components/KTPCard";
+import { KTPCard, TemplateStyle } from "@/components/KTPCard";
+import { TemplateStyleSwitcher } from "@/components/TemplateStyleSwitcher";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { ViralCaptionGenerator } from "@/components/ViralCaptionGenerator";
 import { useGenerator } from "@/lib/useGenerator";
@@ -14,6 +15,7 @@ import { Button } from "@/components/ui/button";
 
 export function GeneratorPage() {
   const { generate, retryImage, phase, isGenerating, error, ktpData, ktpPhoto, characterName } = useGenerator();
+  const [templateStyle, setTemplateStyle] = useState<TemplateStyle>("official");
   const ktpRef = useRef<HTMLDivElement>(null);
 
   const loadingLabel =
@@ -60,6 +62,7 @@ export function GeneratorPage() {
           <section className="flex flex-col gap-6">
             {!isGenerating && !ktpData && <ExampleCard onUseExample={generate} disabled={isGenerating} />}
             <CharacterForm onSubmit={generate} isLoading={isGenerating} />
+            <TemplateStyleSwitcher value={templateStyle} onChange={setTemplateStyle} disabled={isGenerating} />
           </section>
 
           <section className="flex flex-col items-center justify-center min-h-[400px] lg:sticky lg:top-32 bg-slate-100 rounded-3xl p-8 border border-slate-200 shadow-sm relative overflow-hidden">
@@ -110,6 +113,7 @@ export function GeneratorPage() {
                     name={characterName}
                     data={ktpData}
                     imageUrl={ktpPhoto || undefined}
+                    templateStyle={templateStyle}
                     className="transform transition-transform hover:scale-[1.02] cursor-default"
                   />
 
