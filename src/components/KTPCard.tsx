@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { QrCode, Fingerprint } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type TemplateStyle = "official" | "retro" | "glitch" ;
+export type TemplateStyle = "official" | "retro" | "glitch";
 
 const templateStyleConfig: Record<
   TemplateStyle,
@@ -71,7 +71,7 @@ export const KTPCard = forwardRef<HTMLDivElement, KTPCardProps>(
       <div
         ref={ref}
         className={cn(
-          "w-[500px] h-[314px] font-sans relative overflow-hidden rounded-xl shadow-xl flex flex-col pt-3 px-4 pb-2 border-[6px]",
+          "w-full max-w-[500px] aspect-[1.59] sm:w-[500px] sm:h-[314px] font-sans relative overflow-hidden rounded-base flex flex-col pt-3 px-4 pb-2 border-4 sm:border-[6px]",
           styleConfig.containerClassName,
           className
         )}
@@ -86,71 +86,71 @@ export const KTPCard = forwardRef<HTMLDivElement, KTPCardProps>(
           <div className="w-[150px] h-[150px] rounded-full border-[10px] border-white/40 absolute bottom-[20px] -left-[20px]" />
         </div>
 
-        <div className={cn("text-center font-bold tracking-widest text-sm mb-4 border-b pb-1 z-10", styleConfig.headerClassName)}>
+        <div className={cn("text-center font-bold tracking-widest text-[10px] sm:text-sm mb-4 border-b pb-1 z-10", styleConfig.headerClassName)}>
           <h2 className="uppercase">PROVINSI SEMESTA FIKSI</h2>
-          <h1 className="uppercase text-lg leading-tight">KARTU TANDA PENDUDUK (KTP)</h1>
+          <h1 className="uppercase text-sm sm:text-lg leading-tight">KARTU TANDA PENDUDUK (KTP)</h1>
         </div>
 
-        <div className="flex gap-4 z-10 h-full relative">
-          <div className="flex flex-col items-center gap-2 shrink-0">
-            <div className="w-[110px] h-[146px] bg-slate-200 border-2 border-slate-300 rounded overflow-hidden relative shadow-inner">
+        <div className="flex gap-2 sm:gap-4 z-10 h-full relative">
+          <div className="flex flex-col items-center gap-1 sm:gap-2 shrink-0">
+            <div className="w-[80px] h-[106px] sm:w-[110px] sm:h-[146px] bg-white border-2 border-slate-800 rounded-sm overflow-hidden relative shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] sm:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
               {imageUrl && imageUrl.trim() !== "" ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={imageUrl} alt="KTP Photo" className="w-full h-full object-cover" />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 text-[10px] text-slate-400 text-center px-2">
-                  <span className="text-xl mb-1">📷</span>
+                <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 text-[8px] sm:text-[10px] text-slate-400 text-center px-2">
+                  <span className="text-lg sm:text-xl mb-1">📷</span>
                   Photo unavailable
                 </div>
               )}
             </div>
 
-            <div className="text-[9px] uppercase font-bold mt-1 text-center w-full">
+            <div className="text-[7px] sm:text-[9px] uppercase font-bold mt-1 text-center w-full">
               <span className="opacity-70">Gol. Darah</span>
-              <div className={cn("rounded px-1 mt-0.5 text-xs", styleConfig.bloodClassName)}>{data.golonganDarah}</div>
+              <div className={cn("rounded-sm px-1 mt-0.5 text-[10px] sm:text-xs", styleConfig.bloodClassName)}>{data.golonganDarah}</div>
             </div>
 
             <div className="mt-auto opacity-50 flex items-center justify-center pt-2">
-              <Fingerprint className="w-10 h-10 text-blue-900/50" />
+              <Fingerprint className="w-8 h-8 sm:w-10 sm:h-10 text-blue-900/50" />
             </div>
           </div>
 
-          <div className="flex-1 flex flex-col">
-            <div className="mb-2">
-              <span className="text-[10px] uppercase font-bold opacity-70">NIK</span>
-              <div className={cn("font-mono text-xl tracking-widest font-bold font-ocr", styleConfig.accentClassName)}>{data.nik}</div>
+          <div className="flex-1 flex flex-col min-w-0">
+            <div className="mb-1 sm:mb-2">
+              <span className="text-[8px] sm:text-[10px] uppercase font-bold opacity-70">NIK</span>
+              <div className={cn("font-mono text-base sm:text-xl tracking-widest font-bold", styleConfig.accentClassName)}>{data.nik}</div>
             </div>
 
-            <div className="grid grid-cols-[80px_1fr] gap-x-2 gap-y-0.5 text-[10px] uppercase font-bold leading-tight flex-1">
+            <div className="grid grid-cols-[60px_1fr] sm:grid-cols-[80px_1fr] gap-x-1 sm:gap-x-2 gap-y-0.5 text-[8px] sm:text-[10px] uppercase font-bold leading-tight flex-1">
               <span className="opacity-70">Nama</span>
-              <span className="font-black text-[12px]">{name}</span>
+              <span className="font-black text-[10px] sm:text-[12px] truncate">{name}</span>
 
               <span className="opacity-70">Tempat/Tgl Lahir</span>
-              <span className="capitalize">{data.ttl}</span>
+              <span className="capitalize truncate">{data.ttl}</span>
 
               <span className="opacity-70">Pekerjaan</span>
-              <span className="capitalize">{data.pekerjaan}</span>
+              <span className="capitalize truncate">{data.pekerjaan}</span>
 
               <span className="opacity-70">Kelemahan</span>
-              <span className={cn("capitalize", styleConfig.weaknessClassName)}>{data.kelemahanFatal}</span>
+              <span className={cn("capitalize truncate", styleConfig.weaknessClassName)}>{data.kelemahanFatal}</span>
 
               <span className="opacity-70">Zodiak Fiksi</span>
-              <span className="capitalize">{data.zodiakAlternatif}</span>
+              <span className="capitalize truncate">{data.zodiakAlternatif}</span>
 
               <span className="opacity-70 mt-1">Status MBTI</span>
               <div className="mt-1 flex items-center gap-1 group relative">
-                <Badge variant="secondary" className="text-[9px] py-0 px-1 border-black/20 bg-white/50 text-black hover:bg-white cursor-help">
+                <Badge variant="neutral" className="text-[7px] sm:text-[9px] py-0 px-1 border-2 border-slate-800 bg-white shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] hover:bg-white cursor-help">
                   {data.mbti}
                 </Badge>
-                <div className="absolute hidden group-hover:block bottom-full left-0 bg-black text-white text-[9px] p-2 rounded w-[200px] z-50 normal-case font-normal shadow-lg mb-1">
+                <div className="absolute hidden group-hover:block bottom-full left-0 bg-black text-white text-[9px] p-2 rounded w-[150px] sm:w-[200px] z-50 normal-case font-normal shadow-lg mb-1 border-2 border-white">
                   {data.mbtiReasoning}
                 </div>
               </div>
             </div>
 
-            <div className="mt-auto pt-2 border-t border-black/10">
-              <div className="italic text-[9px] text-center mb-2 px-4 opacity-80 line-clamp-2">&quot;{data.quoteHidup}&quot;</div>
-              <StatsBar label="Sosial Meter" value={data.levelIntrovert} leftLabel="No Life" rightLabel="Party" className="w-full px-2" />
+            <div className="mt-auto pt-1 sm:pt-2 border-t border-black/10">
+              <div className="italic text-[7px] sm:text-[9px] text-center mb-1 sm:mb-2 px-1 sm:px-4 opacity-80 line-clamp-2">&quot;{data.quoteHidup}&quot;</div>
+              <StatsBar label="Sosial Meter" value={data.levelIntrovert} leftLabel="No Life" rightLabel="Party" className="w-full px-1 sm:px-2" />
             </div>
           </div>
 
@@ -159,16 +159,16 @@ export const KTPCard = forwardRef<HTMLDivElement, KTPCardProps>(
               <a href={profileUrl} target="_blank" rel="noreferrer" className="pointer-events-auto mb-1" aria-label="Open character mini profile">
                 {qrCodeDataUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={qrCodeDataUrl} alt="Character profile QR" className="w-8 h-8 rounded-sm border border-white/40 bg-white/50" />
+                  <img src={qrCodeDataUrl} alt="Character profile QR" className="w-6 h-6 sm:w-8 sm:h-8 rounded-sm border-2 border-slate-800 bg-white" />
                 ) : (
-                  <QrCode className="w-8 h-8" />
+                  <QrCode className="w-6 h-6 sm:w-8 sm:h-8" />
                 )}
               </a>
             ) : (
-              <QrCode className="w-8 h-8 mb-1" />
+              <QrCode className="w-6 h-6 sm:w-8 sm:h-8 mb-1" />
             )}
-            <span className="text-[6px] font-mono tracking-widest">FIKSID-GEN</span>
-            <span className="text-[6px] font-mono tracking-widest">Generated by FiksID</span>
+            <span className="text-[5px] sm:text-[6px] font-mono tracking-widest">FIKSID-GEN</span>
+            <span className="text-[5px] sm:text-[6px] font-mono tracking-widest">Generated by FiksID</span>
           </div>
         </div>
       </div>
