@@ -13,6 +13,7 @@ import { DownloadButton } from "@/components/DownloadButton";
 import { ShareButton } from "@/components/ShareButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { motion, AnimatePresence } from "framer-motion";
 
 export function GeneratorPage() {
   const { generate, retryImage, phase, isGenerating, error, ktpData, ktpPhoto, characterName } = useGenerator();
@@ -99,82 +100,115 @@ export function GeneratorPage() {
             <div className="absolute inset-0 bg-[radial-gradient(#000_2px,transparent_2px)] [background-size:24px_24px] opacity-10 pointer-events-none rounded-base"></div>
             
             <div className="relative w-full min-h-[500px] flex flex-col items-center justify-center p-6 md:p-12 bg-white border-4 border-border rounded-base shadow-shadow overflow-hidden">
-              {!isGenerating && !ktpData && !error && (
-                <div className="text-center space-y-6">
-                  <div className="w-32 h-32 bg-main rounded-base mx-auto flex items-center justify-center shadow-shadow border-4 border-border transform rotate-6 hover:-rotate-6 transition-transform">
-                    <span className="text-6xl">🪪</span>
-                  </div>
-                  <div className="bg-[#f4f4f5] border-2 border-border p-4 rounded-base max-w-sm mx-auto shadow-shadow">
-                    <p className="font-heading font-black text-2xl uppercase mb-2">Panggung KTP</p>
-                    <p className="text-base font-base">Isi formulir di atas untuk memanggil abang Dukcapil FiksID agar kartu saktimu dicetak di sini.</p>
-                  </div>
-                </div>
-              )}
-
-              {isGenerating && (
-                <div className="flex flex-col items-center gap-8 w-full max-w-lg mx-auto">
-                  <LoadingSkeleton />
-                  <div className="bg-yellow-200 border-4 border-border p-4 rounded-base shadow-shadow font-heading font-bold text-lg text-center animate-pulse uppercase">
-                    {loadingLabel}
-                  </div>
-                </div>
-              )}
-
-              {error && !isGenerating && (
-                <div className="text-center p-8 bg-red-100 border-4 border-red-600 rounded-base shadow-[8px_8px_0px_0px_rgba(220,38,38,1)] w-full max-w-[500px] transform rotate-1">
-                  <p className="font-heading font-black text-3xl uppercase text-red-600 mb-4">Gagal Total!</p>
-                  <p className="text-lg font-bold bg-white border-2 border-red-600 p-4 rounded-base">{error}</p>
-                  {ktpData && (
-                    <Button onClick={retryImage} className="mt-8 uppercase font-bold text-lg" variant="default" size="lg">
-                      Retry Photo Generation
-                    </Button>
-                  )}
-                </div>
-              )}
-
-              {!isGenerating && ktpData && (
-                <div className="flex flex-col items-center gap-10 w-full relative">
-                  
-                  <KTPCard
-                    ref={ktpRef}
-                    name={characterName}
-                    data={ktpData}
-                    imageUrl={ktpPhoto || undefined}
-                    templateStyle={templateStyle}
-                    profileUrl={profileUrl || undefined}
-                    qrCodeDataUrl={qrCodeImageUrl || undefined}
-                    className="transform rotate-0"
-                  />
-
-                  <div className="bg-[#f4f4f5] border-4 border-border p-6 rounded-base shadow-shadow flex flex-col items-center gap-6 w-full max-w-2xl">
-                    <h3 className="font-heading font-black text-2xl uppercase border-b-4 border-border pb-2 w-full text-center">
-                      Aksi Fiktif
-                    </h3>
-                    
-                    <div className="flex flex-wrap items-center justify-center gap-4 w-full">
-                      <DownloadButton ktpRef={ktpRef} filename={characterName} disabled={!ktpPhoto} />
-                      <ShareButton characterName={characterName} disabled={!ktpPhoto} />
+              <AnimatePresence mode="wait">
+                {!isGenerating && !ktpData && !error && (
+                  <motion.div 
+                    key="empty"
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.3 }}
+                    className="text-center space-y-6"
+                  >
+                    <div className="w-32 h-32 bg-main rounded-base mx-auto flex items-center justify-center shadow-shadow border-4 border-border transform rotate-6 hover:-rotate-6 transition-transform">
+                      <span className="text-6xl">🪪</span>
                     </div>
-
-                    <div className="w-full pt-4 border-t-4 border-border border-dashed">
-                      <ViralCaptionGenerator name={characterName} data={ktpData} disabled={!ktpPhoto} />
+                    <div className="bg-[#f4f4f5] border-2 border-border p-4 rounded-base max-w-sm mx-auto shadow-shadow">
+                      <p className="font-heading font-black text-2xl uppercase mb-2">Panggung KTP</p>
+                      <p className="text-base font-base">Isi formulir di atas untuk memanggil abang Dukcapil FiksID agar kartu saktimu dicetak di sini.</p>
                     </div>
+                  </motion.div>
+                )}
 
-                    {!ktpPhoto && (
-                      <div className="flex flex-col items-center gap-4 mt-4 w-full bg-orange-100 border-4 border-orange-500 p-4 rounded-base shadow-shadow">
-                        <p className="text-sm md:text-base font-bold text-orange-800 text-center uppercase tracking-wide">
-                          Foto paspor masih dilukis manual sama AI. Tungguin bentar, atau klik tombol di bawah kalo kelamaan ngopi.
-                        </p>
-                        {!isGenerating && (
-                          <Button onClick={retryImage} variant="neutral" size="lg" className="border-orange-500 text-orange-900 font-bold uppercase w-full">
-                            Retry Panggil Tukang Foto
-                          </Button>
-                        )}
-                      </div>
+                {isGenerating && (
+                  <motion.div 
+                    key="loading"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    transition={{ duration: 0.3 }}
+                    className="flex flex-col items-center gap-8 w-full max-w-lg mx-auto"
+                  >
+                    <LoadingSkeleton />
+                    <div className="bg-yellow-200 border-4 border-border p-4 rounded-base shadow-shadow font-heading font-bold text-lg text-center animate-pulse uppercase">
+                      {loadingLabel}
+                    </div>
+                  </motion.div>
+                )}
+
+                {error && !isGenerating && (
+                  <motion.div 
+                    key="error"
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    className="text-center p-8 bg-red-100 border-4 border-red-600 rounded-base shadow-[8px_8px_0px_0px_rgba(220,38,38,1)] w-full max-w-[500px] transform rotate-1"
+                  >
+                    <p className="font-heading font-black text-3xl uppercase text-red-600 mb-4">Gagal Total!</p>
+                    <p className="text-lg font-bold bg-white border-2 border-red-600 p-4 rounded-base">{error}</p>
+                    {ktpData && (
+                      <Button onClick={retryImage} className="mt-8 uppercase font-bold text-lg" variant="default" size="lg">
+                        Retry Photo Generation
+                      </Button>
                     )}
-                  </div>
-                </div>
-              )}
+                  </motion.div>
+                )}
+
+                {!isGenerating && ktpData && (
+                  <motion.div 
+                    key="result"
+                    initial={{ opacity: 0, y: -100, rotate: -10, scale: 0.8 }}
+                    animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
+                    transition={{ type: "spring", stiffness: 200, damping: 12 }}
+                    className="flex flex-col items-center gap-10 w-full relative"
+                  >
+                    <div className="transform hover:scale-105 hover:-rotate-1 transition-transform duration-300">
+                      <KTPCard
+                        ref={ktpRef}
+                        name={characterName}
+                        data={ktpData}
+                        imageUrl={ktpPhoto || undefined}
+                        templateStyle={templateStyle}
+                        profileUrl={profileUrl || undefined}
+                        qrCodeDataUrl={qrCodeImageUrl || undefined}
+                        className="transform rotate-0 shadow-[12px_12px_0px_0px_rgba(0,0,0,1)]"
+                      />
+                    </div>
+
+                    <motion.div 
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.4 }}
+                      className="bg-[#f4f4f5] border-4 border-border p-6 rounded-base shadow-shadow flex flex-col items-center gap-6 w-full max-w-2xl"
+                    >
+                      <h3 className="font-heading font-black text-2xl uppercase border-b-4 border-border pb-2 w-full text-center">
+                        Aksi Fiktif
+                      </h3>
+                      
+                      <div className="flex flex-wrap items-center justify-center gap-4 w-full">
+                        <DownloadButton ktpRef={ktpRef} filename={characterName} disabled={!ktpPhoto} />
+                        <ShareButton characterName={characterName} disabled={!ktpPhoto} />
+                      </div>
+
+                      <div className="w-full pt-4 border-t-4 border-border border-dashed">
+                        <ViralCaptionGenerator name={characterName} data={ktpData} disabled={!ktpPhoto} />
+                      </div>
+
+                      {!ktpPhoto && (
+                        <div className="flex flex-col items-center gap-4 mt-4 w-full bg-orange-100 border-4 border-orange-500 p-4 rounded-base shadow-shadow">
+                          <p className="text-sm md:text-base font-bold text-orange-800 text-center uppercase tracking-wide">
+                            Foto paspor masih dilukis manual sama AI. Tungguin bentar, atau klik tombol di bawah kalo kelamaan ngopi.
+                          </p>
+                          {!isGenerating && (
+                            <Button onClick={retryImage} variant="neutral" size="lg" className="border-orange-500 text-orange-900 font-bold uppercase w-full">
+                              Retry Panggil Tukang Foto
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                    </motion.div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
 
