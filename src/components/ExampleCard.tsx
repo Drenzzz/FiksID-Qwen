@@ -3,6 +3,7 @@
 import { CharacterInput } from "@/types/ktp";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Sparkles } from "lucide-react";
 
 interface ExampleCardProps {
   onUseExample: (input: CharacterInput) => void;
@@ -10,31 +11,43 @@ interface ExampleCardProps {
 }
 
 const defaultExample: CharacterInput = {
-  name: "Rangga Photon",
+  name: "Bambang Matrix",
   description:
-    "A sleepy sahur superhero who works as a moonlight noodle courier, always late to meetings but somehow saves the city before sunrise.",
-  theme: "Ramadan",
+    "Cyberpunk ojol driver who uses his modified hover-vario to deliver pecel lele across dimensions. Hates traffic jams on the space bridge.",
+  theme: "Sci-Fi",
 };
 
 export function ExampleCard({ onUseExample, disabled }: ExampleCardProps) {
   return (
-    <Card className="w-full max-w-2xl border border-blue-200 bg-blue-50/40">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base font-bold text-blue-900">Demo-Ready Example</CardTitle>
-        <CardDescription>Use this sample to generate a complete KTP instantly during demos.</CardDescription>
+    <Card className="w-full bg-white">
+      <CardHeader className="pb-3 border-b-2 border-border mb-4">
+        <CardTitle className="text-xl font-heading font-black uppercase flex items-center gap-2">
+          <Sparkles className="w-5 h-5" /> 
+          Demo-Ready Example
+        </CardTitle>
+        <CardDescription className="text-foreground/80 font-base">
+          Use this sample to generate a complete KTP instantly during demos.
+        </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3">
-        <div className="rounded-lg border border-blue-100 bg-white p-3 text-sm">
-          <p>
-            <span className="font-semibold">Name:</span> {defaultExample.name}
+      <CardContent className="space-y-4">
+        <div className="rounded-base border-2 border-border bg-[#f4f4f5] p-4 text-sm font-base">
+          <p className="mb-1">
+            <span className="font-bold uppercase tracking-wide">Name:</span> {defaultExample.name}
           </p>
-          <p>
-            <span className="font-semibold">Theme:</span> {defaultExample.theme}
+          <p className="mb-3">
+            <span className="font-bold uppercase tracking-wide">Theme:</span> {defaultExample.theme}
           </p>
-          <p className="text-slate-600 mt-2">{defaultExample.description}</p>
+          <p className="text-foreground leading-relaxed italic border-l-4 border-border pl-3">
+            "{defaultExample.description}"
+          </p>
         </div>
 
-        <Button className="w-full" variant="outline" onClick={() => onUseExample(defaultExample)} disabled={disabled}>
+        <Button 
+          className="w-full font-heading font-bold uppercase tracking-wider h-12 text-lg" 
+          variant="reverse" 
+          onClick={() => onUseExample(defaultExample)} 
+          disabled={disabled}
+        >
           Generate This Example
         </Button>
       </CardContent>

@@ -40,94 +40,101 @@ export function GeneratorPage() {
 
   const loadingLabel =
     phase === "generating-data"
-      ? "Generating structured identity data..."
+      ? "Sebentar, petugas Dukcapil lagi cari sinyal di atas pohon kelapa..."
       : phase === "submitting-image"
-        ? "Submitting image generation request..."
-        : "Waiting for image rendering...";
+        ? "Sedang melukis wajah dari angan-angan absurdmmu..."
+        : "Menunggu foto dilaminating sama abang fotokopian...";
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-blue-200">
-      <header className="border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">
+    <div className="min-h-screen bg-background font-base overflow-x-hidden selection:bg-main selection:text-main-foreground">
+      <header className="border-b-4 border-border bg-main sticky top-0 z-50">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl font-black tracking-tighter text-blue-700">
-              Fiks<span className="text-slate-900">ID</span>
+          <div className="flex items-center gap-3">
+            <span className="text-3xl font-heading font-black tracking-tighter uppercase transform -rotate-2">
+              FiksID<span className="text-white drop-shadow-[2px_2px_0_rgba(0,0,0,1)]">.</span>
             </span>
             <Badge
-              variant="outline"
-              className="text-[10px] hidden sm:inline-flex bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-default"
+              variant="neutral"
+              className="text-xs font-bold font-heading uppercase tracking-wide hidden sm:inline-flex bg-white"
             >
               Hackathon Edition
             </Badge>
           </div>
-          <div className="text-sm font-medium text-slate-500">Powered by Qwen & Wan</div>
+          <div className="text-sm font-bold font-heading uppercase text-foreground/80 bg-white border-2 border-border px-3 py-1 rounded-base shadow-shadow">
+            By Qwen & Wan
+          </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8 md:py-16">
-        <div className="max-w-3xl mx-auto text-center mb-12 space-y-4">
-          <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-tight">
-            KTP Fiksi Otomatis <br className="hidden md:block" />
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
-              Buat Karakter Absurdmu
-            </span>
-          </h1>
-          <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Deskripsikan orang aneh di otakmu, pilih semestanya, dan biarkan AI kami mencetak Kartu Tanda Penduduk
-            fiktifnya lengkap dengan foto paspor.
-          </p>
-        </div>
+      <main className="container mx-auto px-4 py-12 md:py-20">
+        <div className="max-w-3xl mx-auto flex flex-col items-center gap-12">
+          
+          {/* Header Title Section */}
+          <div className="text-center space-y-6 transform -rotate-1 hover:rotate-0 transition-transform duration-300">
+            <h1 className="text-5xl md:text-7xl font-heading font-black tracking-tighter leading-none uppercase text-foreground drop-shadow-[4px_4px_0_rgba(0,0,0,1)]">
+              KTP Fiksi <br className="hidden md:block" />
+              <span className="text-main bg-foreground px-4 py-2 ml-0 md:ml-4 inline-block mt-4 md:mt-0 border-4 border-foreground">
+                Otomatis
+              </span>
+            </h1>
+            <p className="text-xl md:text-2xl font-base font-bold bg-white border-4 border-border p-4 shadow-shadow inline-block max-w-2xl mx-auto leading-relaxed">
+              Buat identitas karakter seabsurd mungkin dan cetak KTP fiktifnya di Dukcapil Semesta Fiksi.
+            </p>
+          </div>
 
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start max-w-6xl mx-auto">
-          <section className="flex flex-col gap-6">
+          {/* Form & Actions Container */}
+          <div className="w-full flex flex-col gap-8 w-full z-10">
             {!isGenerating && !ktpData && <ExampleCard onUseExample={generate} disabled={isGenerating} />}
             <CharacterForm onSubmit={generate} isLoading={isGenerating} />
-            <TemplateStyleSwitcher value={templateStyle} onChange={setTemplateStyle} disabled={isGenerating} />
-          </section>
+            
+            {/* Template Selector Card */}
+            <div className="w-full">
+              <TemplateStyleSwitcher value={templateStyle} onChange={setTemplateStyle} disabled={isGenerating} />
+            </div>
+          </div>
 
-          <section className="flex flex-col items-center justify-center min-h-[400px] lg:sticky lg:top-32 bg-slate-100 rounded-3xl p-8 border border-slate-200 shadow-sm relative overflow-hidden">
-            <div
-              className="absolute inset-0 opacity-20 pointer-events-none"
-              style={{
-                backgroundImage: "radial-gradient(#CBD5E1 1px, transparent 1px)",
-                backgroundSize: "20px 20px",
-              }}
-            />
-
-            <div className="relative z-10 w-full flex flex-col items-center gap-8">
+          {/* KTP Stage Preview Container */}
+          <div className="w-full w-[100vw] sm:w-full relative mt-10" id="ktp-stage">
+            {/* Absurd Background Pattern Layer */}
+            <div className="absolute inset-0 bg-[radial-gradient(#000_2px,transparent_2px)] [background-size:24px_24px] opacity-10 pointer-events-none rounded-base"></div>
+            
+            <div className="relative w-full min-h-[500px] flex flex-col items-center justify-center p-6 md:p-12 bg-white border-4 border-border rounded-base shadow-shadow overflow-hidden">
               {!isGenerating && !ktpData && !error && (
-                <div className="text-center space-y-4 px-6 text-slate-400">
-                  <div className="w-20 h-20 bg-slate-200 rounded-full mx-auto flex items-center justify-center shadow-inner">
-                    <span className="text-4xl">🪪</span>
+                <div className="text-center space-y-6">
+                  <div className="w-32 h-32 bg-main rounded-base mx-auto flex items-center justify-center shadow-shadow border-4 border-border transform rotate-6 hover:-rotate-6 transition-transform">
+                    <span className="text-6xl">🪪</span>
                   </div>
-                  <p className="font-medium text-slate-500">KTP akan muncul di sini.</p>
-                  <p className="text-sm max-w-xs mx-auto">Isi form di samping untuk mulai memanggil pegawai Dukcapil FiksID.</p>
+                  <div className="bg-[#f4f4f5] border-2 border-border p-4 rounded-base max-w-sm mx-auto shadow-shadow">
+                    <p className="font-heading font-black text-2xl uppercase mb-2">Panggung KTP</p>
+                    <p className="text-base font-base">Isi formulir di atas untuk memanggil abang Dukcapil FiksID agar kartu saktimu dicetak di sini.</p>
+                  </div>
                 </div>
               )}
 
               {isGenerating && (
-                <div className="flex flex-col items-center gap-6 w-full">
+                <div className="flex flex-col items-center gap-8 w-full max-w-lg mx-auto">
                   <LoadingSkeleton />
-                  <div className="text-sm font-medium animate-pulse text-blue-600 bg-blue-50 px-4 py-2 rounded-full shadow-sm border border-blue-100">
+                  <div className="bg-yellow-200 border-4 border-border p-4 rounded-base shadow-shadow font-heading font-bold text-lg text-center animate-pulse uppercase">
                     {loadingLabel}
                   </div>
                 </div>
               )}
 
               {error && !isGenerating && (
-                <div className="text-center p-6 bg-red-50 border-2 border-red-200 text-red-600 rounded-xl w-full max-w-[450px]">
-                  <p className="font-bold mb-1">Generation Error:</p>
-                  <p className="text-sm">{error}</p>
+                <div className="text-center p-8 bg-red-100 border-4 border-red-600 rounded-base shadow-[8px_8px_0px_0px_rgba(220,38,38,1)] w-full max-w-[500px] transform rotate-1">
+                  <p className="font-heading font-black text-3xl uppercase text-red-600 mb-4">Gagal Total!</p>
+                  <p className="text-lg font-bold bg-white border-2 border-red-600 p-4 rounded-base">{error}</p>
                   {ktpData && (
-                    <Button onClick={retryImage} className="mt-4" variant="outline">
-                      Retry Image Generation
+                    <Button onClick={retryImage} className="mt-8 uppercase font-bold text-lg" variant="default" size="lg">
+                      Retry Photo Generation
                     </Button>
                   )}
                 </div>
               )}
 
               {!isGenerating && ktpData && (
-                <div className="flex flex-col items-center gap-6 w-full relative group">
+                <div className="flex flex-col items-center gap-10 w-full relative">
+                  
                   <KTPCard
                     ref={ktpRef}
                     name={characterName}
@@ -136,32 +143,41 @@ export function GeneratorPage() {
                     templateStyle={templateStyle}
                     profileUrl={profileUrl || undefined}
                     qrCodeDataUrl={qrCodeImageUrl || undefined}
-                    className="transform transition-transform hover:scale-[1.02] cursor-default"
+                    className="transform rotate-0"
                   />
 
-                  <div className="flex items-center gap-4 w-full justify-center">
-                    <DownloadButton ktpRef={ktpRef} filename={characterName} disabled={!ktpPhoto} />
-                    <ShareButton characterName={characterName} disabled={!ktpPhoto} />
-                  </div>
-
-                  <ViralCaptionGenerator name={characterName} data={ktpData} disabled={!ktpPhoto} />
-
-                  {!ktpPhoto && (
-                    <div className="flex flex-col items-center gap-2">
-                      <p className="text-xs text-orange-600 font-medium bg-orange-50 px-3 py-1 rounded-full border border-orange-200 animate-pulse text-center">
-                        Image rendering is still in progress. You can retry if it stalls.
-                      </p>
-                      {!isGenerating && (
-                        <Button onClick={retryImage} variant="outline" size="sm">
-                          Retry Image
-                        </Button>
-                      )}
+                  <div className="bg-[#f4f4f5] border-4 border-border p-6 rounded-base shadow-shadow flex flex-col items-center gap-6 w-full max-w-2xl">
+                    <h3 className="font-heading font-black text-2xl uppercase border-b-4 border-border pb-2 w-full text-center">
+                      Aksi Fiktif
+                    </h3>
+                    
+                    <div className="flex flex-wrap items-center justify-center gap-4 w-full">
+                      <DownloadButton ktpRef={ktpRef} filename={characterName} disabled={!ktpPhoto} />
+                      <ShareButton characterName={characterName} disabled={!ktpPhoto} />
                     </div>
-                  )}
+
+                    <div className="w-full pt-4 border-t-4 border-border border-dashed">
+                      <ViralCaptionGenerator name={characterName} data={ktpData} disabled={!ktpPhoto} />
+                    </div>
+
+                    {!ktpPhoto && (
+                      <div className="flex flex-col items-center gap-4 mt-4 w-full bg-orange-100 border-4 border-orange-500 p-4 rounded-base shadow-shadow">
+                        <p className="text-sm md:text-base font-bold text-orange-800 text-center uppercase tracking-wide">
+                          Foto paspor masih dilukis manual sama AI. Tungguin bentar, atau klik tombol di bawah kalo kelamaan ngopi.
+                        </p>
+                        {!isGenerating && (
+                          <Button onClick={retryImage} variant="neutral" size="lg" className="border-orange-500 text-orange-900 font-bold uppercase w-full">
+                            Retry Panggil Tukang Foto
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
-          </section>
+          </div>
+
         </div>
       </main>
     </div>
