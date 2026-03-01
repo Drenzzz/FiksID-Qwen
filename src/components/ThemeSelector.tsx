@@ -3,7 +3,7 @@
 import * as React from "react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { Sparkles, MoonStar, Swords, Atom } from "lucide-react";
+import { Sparkles, Swords, Atom } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CharacterInput } from "@/types/ktp";
 
@@ -20,12 +20,6 @@ const THEMES: ThemeOption[] = [
     title: "Random Absurd",
     icon: <Sparkles className="h-5 w-5 mb-2" />,
     description: "Serahkan pada AI untuk membuat skenario paling tidak masuk akal.",
-  },
-  {
-    id: "Ramadan",
-    title: "Spesial Ramadan",
-    icon: <MoonStar className="h-5 w-5 mb-2" />,
-    description: "Karakter dengan vibe sahur telat dan bukber wacana.",
   },
   {
     id: "Fantasy",
@@ -51,10 +45,10 @@ export function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
     <RadioGroup
       value={value}
       onValueChange={(val) => onChange(val as CharacterInput["theme"])}
-      className="grid grid-cols-1 md:grid-cols-2 gap-4"
+      className="grid grid-cols-1 md:grid-cols-3 gap-4"
     >
       {THEMES.map((theme) => (
-        <div key={theme.id}>
+        <div key={theme.id} className="relative">
           <RadioGroupItem
             value={theme.id}
             id={theme.id}
@@ -63,17 +57,19 @@ export function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
           <Label
             htmlFor={theme.id}
             className={cn(
-              "flex flex-col items-start justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground cursor-pointer transition-all",
-              value === theme.id && "border-primary bg-accent/50 text-accent-foreground shadow-sm"
+              "flex flex-col items-start justify-between rounded-base border-2 border-border bg-main p-4 cursor-pointer transition-all hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none shadow-shadow",
+              value === theme.id 
+                ? "translate-x-boxShadowX translate-y-boxShadowY shadow-none bg-yellow-200" 
+                : "bg-white"
             )}
           >
-            <div className="flex items-center justify-between w-full">
+            <div className="flex items-center justify-between w-full text-foreground">
               <div className="flex flex-col items-start">
                 {theme.icon}
-                <span className="font-semibold">{theme.title}</span>
+                <span className="font-heading font-bold">{theme.title}</span>
               </div>
             </div>
-            <span className="text-sm text-muted-foreground mt-2 font-normal leading-relaxed">
+            <span className="text-sm mt-2 font-base leading-relaxed text-foreground/80">
               {theme.description}
             </span>
           </Label>

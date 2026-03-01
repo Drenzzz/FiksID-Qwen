@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { QrCode, Fingerprint } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type TemplateStyle = "official" | "retro" | "glitch" | "neon-ramadan";
+export type TemplateStyle = "official" | "retro" | "glitch" ;
 
 const templateStyleConfig: Record<
   TemplateStyle,
@@ -50,16 +50,6 @@ const templateStyleConfig: Record<
     weaknessClassName: "text-fuchsia-300",
     watermarkClassName: "opacity-60 text-cyan-200",
     overlayClassName: "opacity-30",
-  },
-  "neon-ramadan": {
-    containerClassName: "text-emerald-50 border-[#16a34a]",
-    backgroundImage: "linear-gradient(135deg, #022c22 0%, #0f7a54 42%, #22c55e 100%)",
-    accentClassName: "text-emerald-100",
-    headerClassName: "text-[#d1fae5] border-emerald-200/35",
-    bloodClassName: "bg-emerald-500 text-emerald-50",
-    weaknessClassName: "text-emerald-100",
-    watermarkClassName: "opacity-50 text-emerald-100",
-    overlayClassName: "opacity-20",
   },
 };
 
