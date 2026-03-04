@@ -96,7 +96,7 @@ export const KTPCard = forwardRef<HTMLDivElement, KTPCardProps>(
             <div className="w-[80px] h-[106px] sm:w-[110px] sm:h-[146px] bg-white border-2 border-slate-800 rounded-sm overflow-hidden relative shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] sm:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
               {imageUrl && imageUrl.trim() !== "" ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={imageUrl} alt="KTP Photo" className="w-full h-full object-cover" />
+                <img src={imageUrl} alt="KTP Photo" className="w-full h-full object-cover" crossOrigin="anonymous" />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 text-[8px] sm:text-[10px] text-slate-400 text-center px-2">
                   <span className="text-lg sm:text-xl mb-1">📷</span>
@@ -159,7 +159,12 @@ export const KTPCard = forwardRef<HTMLDivElement, KTPCardProps>(
               <a href={profileUrl} target="_blank" rel="noreferrer" className="pointer-events-auto mb-1" aria-label="Open character mini profile">
                 {qrCodeDataUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={qrCodeDataUrl} alt="Character profile QR" className="w-6 h-6 sm:w-8 sm:h-8 rounded-sm border-2 border-slate-800 bg-white" />
+                  <img
+                    src={qrCodeDataUrl}
+                    alt="Character profile QR"
+                    className="w-6 h-6 sm:w-8 sm:h-8 rounded-sm border-2 border-slate-800 bg-white"
+                    crossOrigin="anonymous"
+                  />
                 ) : (
                   <QrCode className="w-6 h-6 sm:w-8 sm:h-8" />
                 )}
