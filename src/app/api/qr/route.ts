@@ -25,7 +25,33 @@ export async function GET(req: Request) {
       );
     }
 
-    const svg = await QRCode.toString(parsedQuery.data.data, {
+    let parsedQrTarget: URL;
+
+    try {
+      parsedQrTarget = new URL(parsedQuery.data.data);
+    } catch {
+      return NextResponse.json(
+        {
+          error: "QR target must be a valid absolute URL.",
+          code: "BAD_REQUEST",
+          retriable: false,
+        },
+        { status: 400, headers: getRequestHeaders(context) }
+      );
+    }
+
+    if (parsedQrTarget.pathname !== "/profile" || !parsedQrTarget.searchParams.get("p")) {
+      return NextResponse.json(
+        {
+          error: "QR target must point to a profile payload URL.",
+          code: "BAD_REQUEST",
+          retriable: false,
+        },
+        { status: 400, headers: getRequestHeaders(context) }
+      );
+    }
+
+    const svg = await QRCode.toString(parsedQrTarget.toString(), {
       type: "svg",
       margin: 0,
       width: 96,

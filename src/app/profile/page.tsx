@@ -11,7 +11,27 @@ interface ProfilePageProps {
 
 export default async function ProfilePage({ searchParams }: ProfilePageProps) {
   const params = await searchParams;
-  const payload = decodeCharacterProfilePayload(params.p ?? "");
+  const encodedPayload = params.p ?? "";
+
+  if (encodedPayload.length > 6000) {
+    return (
+      <main className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+        <Card className="w-full max-w-lg">
+          <CardHeader>
+            <CardTitle>Invalid Character Profile</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-slate-600">The QR payload exceeds the allowed size.</p>
+            <Button asChild>
+              <Link href="/">Back to Generator</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </main>
+    );
+  }
+
+  const payload = decodeCharacterProfilePayload(encodedPayload);
 
   if (!payload) {
     return (
@@ -36,7 +56,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
       <div className="max-w-3xl mx-auto space-y-4">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl md:text-3xl font-black tracking-tight">FiksID Mini Profile</h1>
-          <Button asChild variant="outline">
+          <Button asChild variant="neutral">
             <Link href="/">Back</Link>
           </Button>
         </div>
@@ -52,7 +72,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
                   <div className="w-full h-full flex items-center justify-center text-xs text-slate-500">No image</div>
                 )}
               </div>
-              <Badge variant="secondary">{payload.mbti}</Badge>
+              <Badge variant="neutral">{payload.mbti}</Badge>
             </div>
 
             <div className="space-y-3">

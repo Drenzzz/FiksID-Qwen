@@ -1,4 +1,5 @@
 import { KTPData } from "@/types/ktp";
+import { z } from "zod";
 
 export interface CharacterProfilePayload {
   name: string;
@@ -14,6 +15,23 @@ export interface CharacterProfilePayload {
   levelIntrovert: number;
   imageUrl?: string;
 }
+
+const profilePayloadSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  nik: z.string().trim().regex(/^\d{16}$/),
+  ttl: z.string().trim().min(3).max(160),
+  pekerjaan: z.string().trim().min(2).max(120),
+  mbti: z.string().trim().regex(/^[A-Z]{4}$/),
+  mbtiReasoning: z.string().trim().min(6).max(220),
+  golonganDarah: z.string().trim().min(2).max(80),
+  zodiakAlternatif: z.string().trim().min(2).max(120),
+  kelemahanFatal: z.string().trim().min(6).max(220),
+  quoteHidup: z.string().trim().min(6).max(220),
+  levelIntrovert: z.number().int().min(0).max(100),
+  imageUrl: z.string().trim().max(4096).url().optional(),
+});
+
+const MAX_PROFILE_PAYLOAD_LENGTH = 6000;
 
 export function buildCharacterProfilePayload(name: string, data: KTPData, imageUrl?: string): CharacterProfilePayload {
   return {
@@ -33,7 +51,8 @@ export function buildCharacterProfilePayload(name: string, data: KTPData, imageU
 }
 
 export function encodeCharacterProfilePayload(payload: CharacterProfilePayload): string {
-  const json = JSON.stringify(payload);
+  const validatedPayload = profilePayloadSchema.parse(payload);
+  const json = JSON.stringify(validatedPayload);
   const base64 =
     typeof window === "undefined"
       ? Buffer.from(json, "utf8").toString("base64")
@@ -43,6 +62,10 @@ export function encodeCharacterProfilePayload(payload: CharacterProfilePayload):
 }
 
 export function decodeCharacterProfilePayload(input: string): CharacterProfilePayload | null {
+  if (!input || input.length > MAX_PROFILE_PAYLOAD_LENGTH) {
+    return null;
+  }
+
   try {
     const base64 = input.replace(/-/g, "+").replace(/_/g, "/");
     const padding = base64.length % 4 === 0 ? "" : "=".repeat(4 - (base64.length % 4));
@@ -51,13 +74,9 @@ export function decodeCharacterProfilePayload(input: string): CharacterProfilePa
       typeof window === "undefined"
         ? Buffer.from(normalized, "base64").toString("utf8")
         : new TextDecoder().decode(Uint8Array.from(atob(normalized), (char) => char.charCodeAt(0)));
-    const parsed = JSON.parse(json) as CharacterProfilePayload;
-
-    if (!parsed?.name || !parsed?.nik || !parsed?.quoteHidup) {
-      return null;
-    }
-
-    return parsed;
+    const parsed = JSON.parse(json) as unknown;
+    const validated = profilePayloadSchema.safeParse(parsed);
+    return validated.success ? validated.data : null;
   } catch {
     return null;
   }
