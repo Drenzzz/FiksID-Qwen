@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { imageProxyQuerySchema } from "@/lib/api-schemas";
+import { getAiProviderConfig } from "@/lib/ai-config";
 import { createRequestContext, elapsedMs, getRequestHeaders, logError, logInfo } from "@/lib/server-logger";
 
 export async function GET(req: Request) {
@@ -25,6 +26,26 @@ export async function GET(req: Request) {
     }
 
     const sourceUrl = parsedQuery.data.url;
+    const config = getAiProviderConfig();
+    const sourceHost = sourceUrl.hostname.toLowerCase();
+
+    if (!config.trustedImageHosts.includes(sourceHost)) {
+      logInfo(context, "request.blocked", {
+        status: 403,
+        durationMs: elapsedMs(context),
+        sourceHost,
+      });
+
+      return NextResponse.json(
+        {
+          error: "Image host is not trusted.",
+          code: "BAD_REQUEST",
+          retriable: false,
+        },
+        { status: 403, headers: getRequestHeaders(context) }
+      );
+    }
+
     const upstreamResponse = await fetch(sourceUrl, {
       cache: "no-store",
     });

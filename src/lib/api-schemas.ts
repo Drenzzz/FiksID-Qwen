@@ -17,9 +17,24 @@ export const pollQuerySchema = z.object({
 });
 
 export const imageProxyQuerySchema = z.object({
-  url: z.string().url().max(4096).refine((value) => value.startsWith("https://"), {
-    message: "Image URL must use https protocol.",
-  }),
+  url: z
+    .string()
+    .url()
+    .max(4096)
+    .transform((value, context) => {
+      try {
+        return new URL(value);
+      } catch {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Image URL is invalid.",
+        });
+        return z.NEVER;
+      }
+    })
+    .refine((value) => value.protocol === "https:", {
+      message: "Image URL must use https protocol.",
+    }),
 });
 
 export const qrQuerySchema = z.object({
