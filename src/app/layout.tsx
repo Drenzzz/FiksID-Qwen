@@ -27,6 +27,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={figtree.variable}>
       <body
+        suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         {children}
