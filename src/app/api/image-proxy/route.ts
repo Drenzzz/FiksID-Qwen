@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { imageProxyQuerySchema } from "@/lib/api-schemas";
-import { getAiProviderConfig } from "@/lib/ai-config";
+import { getAiProviderConfig, isTrustedImageHost } from "@/lib/ai-config";
 import { createRequestContext, elapsedMs, getRequestHeaders, logError, logInfo } from "@/lib/server-logger";
 
 export async function GET(req: Request) {
@@ -29,7 +29,7 @@ export async function GET(req: Request) {
     const config = getAiProviderConfig();
     const sourceHost = sourceUrl.hostname.toLowerCase();
 
-    if (!config.trustedImageHosts.includes(sourceHost)) {
+    if (!isTrustedImageHost(sourceHost, config.trustedImageHosts)) {
       logInfo(context, "request.blocked", {
         status: 403,
         durationMs: elapsedMs(context),

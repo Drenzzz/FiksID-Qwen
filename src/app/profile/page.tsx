@@ -79,6 +79,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
               <div>
                 <h2 className="text-xl font-bold">{payload.name}</h2>
                 <p className="text-sm text-slate-500">NIK: {payload.nik}</p>
+                <p className="text-sm text-slate-500">Province: {payload.provinsi}</p>
               </div>
               <p className="text-sm">
                 <span className="font-semibold">Birth:</span> {payload.ttl}
@@ -90,7 +91,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
                 <span className="font-semibold">Weakness:</span> {payload.kelemahanFatal}
               </p>
               <p className="text-sm">
-                <span className="font-semibold">Alt Zodiac:</span> {payload.zodiakAlternatif}
+                <span className="font-semibold">Dominant Trait:</span> {payload.sifatDominan}
               </p>
               <p className="text-sm">
                 <span className="font-semibold">Blood Type:</span> {payload.golonganDarah}

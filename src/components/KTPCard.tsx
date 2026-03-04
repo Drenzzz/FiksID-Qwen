@@ -87,7 +87,7 @@ export const KTPCard = forwardRef<HTMLDivElement, KTPCardProps>(
         </div>
 
         <div className={cn("text-center font-bold tracking-widest text-[10px] sm:text-sm mb-4 border-b pb-1 z-10", styleConfig.headerClassName)}>
-          <h2 className="uppercase">PROVINSI SEMESTA FIKSI</h2>
+          <h2 className="uppercase">PROVINSI {data.provinsi}</h2>
           <h1 className="uppercase text-sm sm:text-lg leading-tight">KARTU TANDA PENDUDUK (KTP)</h1>
         </div>
 
@@ -134,8 +134,8 @@ export const KTPCard = forwardRef<HTMLDivElement, KTPCardProps>(
               <span className="opacity-70">Kelemahan</span>
               <span className={cn("capitalize truncate", styleConfig.weaknessClassName)}>{data.kelemahanFatal}</span>
 
-              <span className="opacity-70">Zodiak Fiksi</span>
-              <span className="capitalize truncate">{data.zodiakAlternatif}</span>
+              <span className="opacity-70">Sifat Dominan</span>
+              <span className="capitalize truncate">{data.sifatDominan}</span>
 
               <span className="opacity-70 mt-1">Status MBTI</span>
               <div className="mt-1 flex items-center gap-1 group relative">

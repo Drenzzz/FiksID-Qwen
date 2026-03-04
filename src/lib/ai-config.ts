@@ -1,6 +1,7 @@
 const DEFAULT_BASE_URL = "https://dashscope-intl.aliyuncs.com";
 const DEFAULT_QWEN_MODEL = "qwen3-max";
 const DEFAULT_WAN_MODEL = "wan2.2-t2i-plus";
+const DEFAULT_TRUSTED_IMAGE_HOST_PATTERNS = ["*.aliyuncs.com"];
 
 export interface AiProviderConfig {
   apiKey: string;
@@ -17,6 +18,10 @@ function readEnv(name: string): string | undefined {
 
 function parseTrustedHosts(rawValue: string | undefined, baseUrl: string): string[] {
   const hosts = new Set<string>();
+
+  for (const hostPattern of DEFAULT_TRUSTED_IMAGE_HOST_PATTERNS) {
+    hosts.add(hostPattern.toLowerCase());
+  }
 
   try {
     hosts.add(new URL(baseUrl).hostname.toLowerCase());
@@ -36,6 +41,21 @@ function parseTrustedHosts(rawValue: string | undefined, baseUrl: string): strin
   }
 
   return [...hosts];
+}
+
+export function isTrustedImageHost(hostname: string, trustedImageHosts: string[]): boolean {
+  const normalizedHost = hostname.toLowerCase();
+
+  return trustedImageHosts.some((pattern) => {
+    const normalizedPattern = pattern.toLowerCase();
+
+    if (normalizedPattern.startsWith("*.")) {
+      const suffix = normalizedPattern.slice(1);
+      return normalizedHost.endsWith(suffix);
+    }
+
+    return normalizedHost === normalizedPattern;
+  });
 }
 
 export function getAiProviderConfig(): AiProviderConfig {
