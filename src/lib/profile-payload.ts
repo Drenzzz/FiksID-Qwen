@@ -16,6 +16,19 @@ export interface CharacterProfilePayload {
   imageUrl?: string;
 }
 
+function isValidProfileImageUrl(value: string): boolean {
+  if (value.startsWith("/") || value.startsWith("data:image/")) {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 const profilePayloadSchema = z.object({
   name: z.string().trim().min(1).max(80),
   nik: z.string().trim().regex(/^\d{16}$/),
@@ -28,7 +41,12 @@ const profilePayloadSchema = z.object({
   kelemahanFatal: z.string().trim().min(6).max(220),
   quoteHidup: z.string().trim().min(6).max(220),
   levelIntrovert: z.number().int().min(0).max(100),
-  imageUrl: z.string().trim().max(4096).url().optional(),
+  imageUrl: z
+    .string()
+    .trim()
+    .max(4096)
+    .refine((value) => isValidProfileImageUrl(value), { message: "Invalid image URL" })
+    .optional(),
 });
 
 const MAX_PROFILE_PAYLOAD_LENGTH = 6000;
