@@ -13,6 +13,7 @@ interface ApiErrorPayload {
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 120_000;
+const MAX_IMAGE_RETRY_ATTEMPTS = 2;
 
 function toRenderableImageUrl(sourceUrl: string): string {
   if (sourceUrl.startsWith("data:")) {
@@ -28,6 +29,7 @@ export function useGenerator() {
   const [ktpData, setKtpData] = useState<KTPData | null>(null);
   const [ktpPhoto, setKtpPhoto] = useState<string | null>(null);
   const [characterName, setCharacterName] = useState<string>("");
+  const [imageRetryCount, setImageRetryCount] = useState(0);
 
   const generationTokenRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -80,6 +82,32 @@ export function useGenerator() {
     });
   }, []);
 
+  const waitWithoutSignal = useCallback((durationMs: number) => {
+    return new Promise<void>((resolve) => {
+      window.setTimeout(resolve, durationMs);
+    });
+  }, []);
+
+  const isRetriableError = useCallback((error: unknown): boolean => {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      return false;
+    }
+
+    if (!(error instanceof Error)) {
+      return false;
+    }
+
+    const message = error.message.toLowerCase();
+    return (
+      message.includes("timed out") ||
+      message.includes("network") ||
+      message.includes("unable to check") ||
+      message.includes("request failed") ||
+      message.includes("too many requests") ||
+      message.includes("status 5")
+    );
+  }, []);
+
   const pollImageStatus = useCallback(
     async (taskId: string, signal: AbortSignal, token: number): Promise<string> => {
       const startedAt = Date.now();
@@ -125,42 +153,63 @@ export function useGenerator() {
 
   const requestImageForPrompt = useCallback(
     async (visualPrompt: string, token: number, controller: AbortController) => {
-      setPhase("submitting-image");
+      let attempt = 0;
 
-      const imageResponse = await fetch("/api/generate-image", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ visualPrompt }),
-        signal: controller.signal,
-      });
+      while (attempt <= MAX_IMAGE_RETRY_ATTEMPTS) {
+        setImageRetryCount(attempt);
+        setPhase("submitting-image");
 
-      if (!imageResponse.ok) {
-        throw new Error(await parseErrorMessage(imageResponse, "Failed to start image generation job."));
+        try {
+          const imageResponse = await fetch("/api/generate-image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ visualPrompt }),
+            signal: controller.signal,
+          });
+
+          if (!imageResponse.ok) {
+            throw new Error(await parseErrorMessage(imageResponse, "Failed to start image generation job."));
+          }
+
+          const { taskId } = (await imageResponse.json()) as { taskId: string };
+
+          if (!taskId) {
+            throw new Error("Image generation job ID is missing.");
+          }
+
+          if (generationTokenRef.current !== token) {
+            return;
+          }
+
+          setPhase("polling-image");
+
+          const imageUrl = await pollImageStatus(taskId, controller.signal, token);
+
+          if (generationTokenRef.current !== token) {
+            return;
+          }
+
+          setKtpPhoto(toRenderableImageUrl(imageUrl));
+          setPhase("success");
+          setError(null);
+          setImageRetryCount(attempt);
+          return;
+        } catch (error) {
+          if (controller.signal.aborted || generationTokenRef.current !== token) {
+            throw error;
+          }
+
+          if (attempt >= MAX_IMAGE_RETRY_ATTEMPTS || !isRetriableError(error)) {
+            throw error;
+          }
+
+          attempt += 1;
+          setPhase("submitting-image");
+          await waitWithoutSignal(700 * attempt);
+        }
       }
-
-      const { taskId } = (await imageResponse.json()) as { taskId: string };
-
-      if (!taskId) {
-        throw new Error("Image generation job ID is missing.");
-      }
-
-      if (generationTokenRef.current !== token) {
-        return;
-      }
-
-      setPhase("polling-image");
-
-      const imageUrl = await pollImageStatus(taskId, controller.signal, token);
-
-      if (generationTokenRef.current !== token) {
-        return;
-      }
-
-      setKtpPhoto(toRenderableImageUrl(imageUrl));
-      setPhase("success");
-      setError(null);
     },
-    [parseErrorMessage, pollImageStatus]
+    [isRetriableError, parseErrorMessage, pollImageStatus, waitWithoutSignal]
   );
 
   const generate = useCallback(
@@ -176,6 +225,7 @@ export function useGenerator() {
       setError(null);
       setKtpData(null);
       setKtpPhoto(null);
+      setImageRetryCount(0);
       setCharacterName(input.name);
 
       try {
@@ -234,6 +284,7 @@ export function useGenerator() {
     abortControllerRef.current = controller;
     setError(null);
     setKtpPhoto(null);
+    setImageRetryCount(0);
 
     try {
       await requestImageForPrompt(ktpData.visualPrompt, token, controller);
@@ -261,5 +312,7 @@ export function useGenerator() {
     ktpData,
     ktpPhoto,
     characterName,
+    imageRetryCount,
+    canRetryImage: Boolean(ktpData?.visualPrompt) && !isGenerating,
   };
 }

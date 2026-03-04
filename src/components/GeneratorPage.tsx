@@ -16,7 +16,8 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function GeneratorPage() {
-  const { generate, retryImage, phase, isGenerating, error, ktpData, ktpPhoto, characterName } = useGenerator();
+  const { generate, retryImage, phase, isGenerating, error, ktpData, ktpPhoto, characterName, imageRetryCount, canRetryImage } =
+    useGenerator();
   const [templateStyle, setTemplateStyle] = useState<TemplateStyle>("official");
   const ktpRef = useRef<HTMLDivElement>(null);
 
@@ -158,6 +159,12 @@ export function GeneratorPage() {
                     <p className="font-heading font-black text-3xl uppercase text-red-600 mb-4">Gagal Total!</p>
                     <p className="text-lg font-bold bg-white border-2 border-red-600 p-4 rounded-base">{error}</p>
                     {ktpData && (
+                      <p className="mt-3 text-sm font-bold uppercase tracking-wide text-red-800">
+                        Data generated successfully. Retrying image is safe.
+                        {imageRetryCount > 0 ? ` Auto-retry attempts used: ${imageRetryCount}.` : ""}
+                      </p>
+                    )}
+                    {canRetryImage && (
                       <Button onClick={retryImage} className="mt-8 uppercase font-bold text-lg" variant="default" size="lg">
                         Retry Photo Generation
                       </Button>
@@ -214,7 +221,7 @@ export function GeneratorPage() {
                           <p className="text-sm md:text-base font-bold text-orange-800 text-center uppercase tracking-wide">
                             Foto paspor masih dilukis manual sama AI. Tungguin bentar, atau klik tombol di bawah kalo kelamaan ngopi.
                           </p>
-                          {!isGenerating && (
+                          {canRetryImage && (
                             <Button onClick={retryImage} variant="neutral" size="lg" className="border-orange-500 text-orange-900 font-bold uppercase w-full">
                               Retry Panggil Tukang Foto
                             </Button>
