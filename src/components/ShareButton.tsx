@@ -2,62 +2,114 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Check, Loader2, Share2 } from "lucide-react";
+import { Check, Copy, Loader2, MessageCircle, Share2 } from "lucide-react";
 
 interface ShareButtonProps {
   characterName: string;
+  shareUrl: string;
   disabled?: boolean;
 }
 
-export function ShareButton({ characterName, disabled }: ShareButtonProps) {
-  const [isSharing, setIsSharing] = useState(false);
+const X_SHARE_BASE_URL = "https://x.com/intent/tweet";
+const WHATSAPP_SHARE_BASE_URL = "https://wa.me/";
+
+export function ShareButton({ characterName, shareUrl, disabled }: ShareButtonProps) {
+  const [isSharingNative, setIsSharingNative] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const title = `FiksID Character: ${characterName}`;
-  const text = `Check out my fictional KTP character: ${characterName}`;
+  const text = `Check out my fictional KTP character: ${characterName} (${shareUrl})`;
 
-  const handleShare = async () => {
-    if (disabled || isSharing) {
+  const copyLink = async () => {
+    if (!shareUrl) {
       return;
     }
 
-    setIsSharing(true);
+    await navigator.clipboard.writeText(shareUrl);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleNativeShare = async () => {
+    if (disabled || isSharingNative || !shareUrl) {
+      return;
+    }
+
+    setIsSharingNative(true);
 
     try {
-      const url = window.location.href;
-
       if (navigator.share) {
-        await navigator.share({ title, text, url });
+        await navigator.share({ title, text, url: shareUrl });
         return;
       }
 
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      await copyLink();
     } catch {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      await copyLink();
     } finally {
-      setIsSharing(false);
+      setIsSharingNative(false);
     }
   };
 
+  const handleXShare = () => {
+    if (disabled || !shareUrl) {
+      return;
+    }
+
+    const intentUrl = `${X_SHARE_BASE_URL}?text=${encodeURIComponent(text)}`;
+    window.open(intentUrl, "_blank", "noopener,noreferrer");
+  };
+
+  const handleWhatsAppShare = () => {
+    if (disabled || !shareUrl) {
+      return;
+    }
+
+    const intentUrl = `${WHATSAPP_SHARE_BASE_URL}?text=${encodeURIComponent(text)}`;
+    window.open(intentUrl, "_blank", "noopener,noreferrer");
+  };
+
   return (
-    <Button
-      onClick={handleShare}
-      disabled={disabled || isSharing}
-      variant="outline"
-      className="w-full sm:w-auto h-12 px-8 font-bold text-sm tracking-wide"
-    >
-      {isSharing ? (
-        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-      ) : copied ? (
-        <Check className="w-4 h-4 mr-2" />
-      ) : (
+    <div className="w-full flex flex-wrap items-center justify-center gap-3">
+      <Button
+        onClick={copyLink}
+        disabled={disabled}
+        variant="neutral"
+        className="w-full sm:w-auto h-12 px-6 font-bold text-sm tracking-wide"
+      >
+        {copied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
+        {copied ? "LINK COPIED" : "COPY LINK"}
+      </Button>
+
+      <Button
+        onClick={handleWhatsAppShare}
+        disabled={disabled}
+        variant="neutral"
+        className="w-full sm:w-auto h-12 px-6 font-bold text-sm tracking-wide"
+      >
+        <MessageCircle className="w-4 h-4 mr-2" />
+        WHATSAPP
+      </Button>
+
+      <Button
+        onClick={handleXShare}
+        disabled={disabled}
+        variant="neutral"
+        className="w-full sm:w-auto h-12 px-6 font-bold text-sm tracking-wide"
+      >
         <Share2 className="w-4 h-4 mr-2" />
-      )}
-      {copied ? "LINK COPIED" : "SHARE"}
-    </Button>
+        X / TWITTER
+      </Button>
+
+      <Button
+        onClick={handleNativeShare}
+        disabled={disabled || isSharingNative}
+        variant="neutral"
+        className="w-full sm:w-auto h-12 px-6 font-bold text-sm tracking-wide"
+      >
+        {isSharingNative ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Share2 className="w-4 h-4 mr-2" />}
+        SHARE SHEET
+      </Button>
+    </div>
   );
 }

@@ -39,6 +39,18 @@ export function GeneratorPage() {
     return `/api/qr?data=${encodeURIComponent(profileUrl)}`;
   }, [profileUrl]);
 
+  const shareUrl = useMemo(() => {
+    if (profileUrl) {
+      return profileUrl;
+    }
+
+    if (typeof window !== "undefined") {
+      return window.location.href;
+    }
+
+    return "";
+  }, [profileUrl]);
+
   const loadingLabel =
     phase === "generating-data"
       ? "Sebentar, petugas Dukcapil lagi cari sinyal di atas pohon kelapa..."
@@ -186,7 +198,11 @@ export function GeneratorPage() {
                       
                       <div className="flex flex-wrap items-center justify-center gap-4 w-full">
                         <DownloadButton ktpRef={ktpRef} filename={characterName} disabled={!ktpPhoto} />
-                        <ShareButton characterName={characterName} disabled={!ktpPhoto} />
+                        <ShareButton
+                          characterName={characterName}
+                          shareUrl={shareUrl}
+                          disabled={!ktpPhoto}
+                        />
                       </div>
 
                       <div className="w-full pt-4 border-t-4 border-border border-dashed">
