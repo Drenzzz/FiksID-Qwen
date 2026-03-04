@@ -95,7 +95,7 @@ export function CharacterForm({ onSubmit, isLoading }: CharacterFormProps) {
               />
               {errors.description && <p className="text-sm font-bold text-red-600 bg-red-100 inline-block px-2 py-1 border-2 border-red-600 rounded-base w-max">{errors.description}</p>}
               <p className="text-sm text-foreground/70 font-base italic bg-[#f4f4f5] p-2 rounded-base border-2 border-border/50">
-                Tip: Semakin nyeleneh dan detail deskripsinya, semakin lucu hasil KTP-nya nanti.
+                Tip: Semakin nyeleneh dan detail deskripsinya, semakin lucu hasil KTP-nya nanti. Coba mode Ramadan buat vibe yang lebih lokal.
               </p>
             </div>
           </div>

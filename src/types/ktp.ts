@@ -15,7 +15,7 @@ export interface KTPData {
 export interface CharacterInput {
   name: string;
   description: string;
-  theme: "Random" | "Fantasy" | "Sci-Fi";
+  theme: "Random" | "Ramadan" | "Fantasy" | "Sci-Fi";
 }
 
 export interface WanImageJobResponse {

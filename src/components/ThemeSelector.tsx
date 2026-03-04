@@ -3,7 +3,7 @@
 import * as React from "react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { Sparkles, Swords, Atom } from "lucide-react";
+import { Sparkles, Swords, Atom, MoonStar } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CharacterInput } from "@/types/ktp";
 
@@ -20,6 +20,12 @@ const THEMES: ThemeOption[] = [
     title: "Random Absurd",
     icon: <Sparkles className="h-5 w-5 mb-2" />,
     description: "Serahkan pada AI untuk membuat skenario paling tidak masuk akal.",
+  },
+  {
+    id: "Ramadan",
+    title: "Ramadan Chaos",
+    icon: <MoonStar className="h-5 w-5 mb-2" />,
+    description: "Karakter dengan vibe ngabuburit, sahur, dan drama takjil multiverse.",
   },
   {
     id: "Fantasy",
@@ -45,7 +51,7 @@ export function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
     <RadioGroup
       value={value}
       onValueChange={(val) => onChange(val as CharacterInput["theme"])}
-      className="grid grid-cols-1 md:grid-cols-3 gap-4"
+      className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"
     >
       {THEMES.map((theme) => (
         <div key={theme.id} className="relative">
