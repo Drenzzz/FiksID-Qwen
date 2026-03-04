@@ -53,7 +53,7 @@ export function ViralCaptionGenerator({ name, data, disabled }: ViralCaptionGene
               key={option.id}
               type="button"
               size="sm"
-              variant="outline"
+              variant="neutral"
               disabled={disabled}
               className={cn(
                 "h-8",
