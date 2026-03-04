@@ -1,6 +1,7 @@
 import { KTPData } from "../types/ktp";
 import { getAiProviderConfig } from "@/lib/ai-config";
 import { ApiError, createProviderHttpError } from "@/lib/api-errors";
+import { generatedKtpDataSchema } from "@/lib/api-schemas";
 
 export async function generateKTPData(systemPrompt: string, userPrompt: string): Promise<KTPData> {
   const config = getAiProviderConfig();
@@ -30,9 +31,22 @@ export async function generateKTPData(systemPrompt: string, userPrompt: string):
   const data = await response.json();
   try {
     const contentStr = data.choices[0].message.content;
-    const parsed: KTPData = JSON.parse(contentStr);
-    return parsed;
+    const parsedContent = JSON.parse(contentStr) as unknown;
+    const parsedResult = generatedKtpDataSchema.safeParse(parsedContent);
+
+    if (!parsedResult.success) {
+      throw new ApiError("Qwen response does not match KTP schema.", 502, "DASHSCOPE_BAD_PAYLOAD", true, {
+        service: "qwen",
+        issues: parsedResult.error.issues,
+      });
+    }
+
+    return parsedResult.data as KTPData;
   } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+
     throw new ApiError("Qwen returned malformed JSON content.", 502, "DASHSCOPE_BAD_PAYLOAD", true, {
       service: "qwen",
       parseError: error instanceof Error ? error.message : "unknown",
