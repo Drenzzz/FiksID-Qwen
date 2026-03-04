@@ -1,11 +1,12 @@
 export interface KTPData {
   nik: string;
+  provinsi: string;
   ttl: string;
   pekerjaan: string;
   mbti: string;
   mbtiReasoning: string;
   golonganDarah: string;
-  zodiakAlternatif: string;
+  sifatDominan: string;
   kelemahanFatal: string;
   quoteHidup: string;
   levelIntrovert: number;

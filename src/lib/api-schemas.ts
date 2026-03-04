@@ -10,12 +10,13 @@ export const generateDataBodySchema = z.object({
 
 export const generatedKtpDataSchema = z.object({
   nik: z.string().trim().regex(/^\d{16}$/, "NIK must contain 16 digits."),
+  provinsi: z.string().trim().min(4).max(80),
   ttl: z.string().trim().min(3).max(160),
   pekerjaan: z.string().trim().min(2).max(120),
   mbti: z.string().trim().regex(/^[A-Z]{4}$/, "MBTI must contain 4 uppercase letters."),
   mbtiReasoning: z.string().trim().min(6).max(220),
   golonganDarah: z.string().trim().min(2).max(80),
-  zodiakAlternatif: z.string().trim().min(2).max(120),
+  sifatDominan: z.string().trim().min(2).max(120),
   kelemahanFatal: z.string().trim().min(6).max(220),
   quoteHidup: z.string().trim().min(6).max(220),
   levelIntrovert: z.number().int().min(0).max(100),

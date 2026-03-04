@@ -4,12 +4,13 @@ import { z } from "zod";
 export interface CharacterProfilePayload {
   name: string;
   nik: string;
+  provinsi: string;
   ttl: string;
   pekerjaan: string;
   mbti: string;
   mbtiReasoning: string;
   golonganDarah: string;
-  zodiakAlternatif: string;
+  sifatDominan: string;
   kelemahanFatal: string;
   quoteHidup: string;
   levelIntrovert: number;
@@ -32,12 +33,13 @@ function isValidProfileImageUrl(value: string): boolean {
 const profilePayloadSchema = z.object({
   name: z.string().trim().min(1).max(80),
   nik: z.string().trim().regex(/^\d{16}$/),
+  provinsi: z.string().trim().min(4).max(80),
   ttl: z.string().trim().min(3).max(160),
   pekerjaan: z.string().trim().min(2).max(120),
   mbti: z.string().trim().regex(/^[A-Z]{4}$/),
   mbtiReasoning: z.string().trim().min(6).max(220),
   golonganDarah: z.string().trim().min(2).max(80),
-  zodiakAlternatif: z.string().trim().min(2).max(120),
+  sifatDominan: z.string().trim().min(2).max(120),
   kelemahanFatal: z.string().trim().min(6).max(220),
   quoteHidup: z.string().trim().min(6).max(220),
   levelIntrovert: z.number().int().min(0).max(100),
@@ -55,12 +57,13 @@ export function buildCharacterProfilePayload(name: string, data: KTPData, imageU
   return {
     name,
     nik: data.nik,
+    provinsi: data.provinsi,
     ttl: data.ttl,
     pekerjaan: data.pekerjaan,
     mbti: data.mbti,
     mbtiReasoning: data.mbtiReasoning,
     golonganDarah: data.golonganDarah,
-    zodiakAlternatif: data.zodiakAlternatif,
+    sifatDominan: data.sifatDominan,
     kelemahanFatal: data.kelemahanFatal,
     quoteHidup: data.quoteHidup,
     levelIntrovert: data.levelIntrovert,

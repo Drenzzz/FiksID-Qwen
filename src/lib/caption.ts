@@ -5,7 +5,9 @@ export type SocialPlatform = "instagram" | "tiktok" | "x";
 export function buildViralCaption(platform: SocialPlatform, name: string, data: KTPData): string {
   const baseLines = [
     `Meet ${name}, officially registered in FiksID multiverse.`,
+    `Province: ${data.provinsi}`,
     `Job: ${data.pekerjaan}`,
+    `Dominant trait: ${data.sifatDominan}`,
     `MBTI: ${data.mbti} (${data.mbtiReasoning})`,
     `Fatal weakness: ${data.kelemahanFatal}`,
     `Life quote: "${data.quoteHidup}"`,

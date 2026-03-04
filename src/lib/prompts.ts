@@ -5,12 +5,13 @@ You must output ONLY valid JSON without any markdown formatting like \`\`\`json.
 The JSON object MUST strictly match the following TypeScript interface:
 {
   "nik": "string (16 digit random number)",
+  "provinsi": "string (Random Indonesian province name in uppercase style, e.g., 'JAWA BARAT', 'SUMATERA UTARA')",
   "ttl": "string (Absurd place of birth, date like '32 Bulan Ke-13')",
   "pekerjaan": "string (Funny or imaginative job title based on the description)",
   "mbti": "string (4-letter MBTI, e.g., ENTJ, INFP)",
   "mbtiReasoning": "string (1 short funny sentence explaining why they have this MBTI)",
   "golonganDarah": "string (Creative blood type, e.g., 'AB+ Drama Queen')",
-  "zodiakAlternatif": "string (Made-up zodiac sign, e.g., 'Ayam Berkokok')",
+  "sifatDominan": "string (Dominant personality trait in Indonesian, max 4 words, e.g., 'Nekat Elegan')",
   "kelemahanFatal": "string (1 short funny sentence describing their fatal flaw)",
   "quoteHidup": "string (A funny, absurd, or inspiring life quote)",
   "levelIntrovert": number (0-100 integer representing how introverted they are),
