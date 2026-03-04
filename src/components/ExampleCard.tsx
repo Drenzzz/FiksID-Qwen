@@ -38,7 +38,7 @@ export function ExampleCard({ onUseExample, disabled }: ExampleCardProps) {
             <span className="font-bold uppercase tracking-wide">Theme:</span> {defaultExample.theme}
           </p>
           <p className="text-foreground leading-relaxed italic border-l-4 border-border pl-3">
-            "{defaultExample.description}"
+            &quot;{defaultExample.description}&quot;
           </p>
         </div>
 
