@@ -12,10 +12,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 interface CharacterFormProps {
   onSubmit: (data: CharacterInput) => void;
+  onRegenerate?: () => void;
+  canRegenerate?: boolean;
   isLoading: boolean;
 }
 
-export function CharacterForm({ onSubmit, isLoading }: CharacterFormProps) {
+export function CharacterForm({ onSubmit, onRegenerate, canRegenerate = false, isLoading }: CharacterFormProps) {
   const [formData, setFormData] = useState<CharacterInput>({
     name: "",
     description: "",
@@ -110,25 +112,38 @@ export function CharacterForm({ onSubmit, isLoading }: CharacterFormProps) {
             />
           </div>
 
-          <Button
-            type="submit"
-            size="lg"
-            variant="default"
-            className="w-full font-heading font-black uppercase tracking-widest h-16 text-xl mt-8"
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-3 h-6 w-6 animate-spin" />
-                Mencetak KTP dari Dukcapil...
-              </>
-            ) : (
-              <>
-                <Zap className="mr-3 h-6 w-6" />
-                Generate KTP Sekarang
-              </>
-            )}
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <Button
+              type="submit"
+              size="lg"
+              variant="default"
+              className="w-full font-heading font-black uppercase tracking-widest h-16 text-xl"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-3 h-6 w-6 animate-spin" />
+                  Mencetak KTP dari Dukcapil...
+                </>
+              ) : (
+                <>
+                  <Zap className="mr-3 h-6 w-6" />
+                  Generate KTP Sekarang
+                </>
+              )}
+            </Button>
+
+            <Button
+              type="button"
+              size="lg"
+              variant="neutral"
+              className="w-full sm:w-auto h-16 px-6 font-heading font-black uppercase tracking-wide"
+              disabled={!canRegenerate || isLoading}
+              onClick={onRegenerate}
+            >
+              Generate Ulang
+            </Button>
+          </div>
         </form>
       </CardContent>
     </Card>

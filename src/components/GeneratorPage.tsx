@@ -16,8 +16,20 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function GeneratorPage() {
-  const { generate, retryImage, phase, isGenerating, error, ktpData, ktpPhoto, characterName, imageRetryCount, canRetryImage } =
-    useGenerator();
+  const {
+    generate,
+    regenerate,
+    retryImage,
+    phase,
+    isGenerating,
+    error,
+    ktpData,
+    ktpPhoto,
+    characterName,
+    imageRetryCount,
+    canRetryImage,
+    canRegenerate,
+  } = useGenerator();
   const [templateStyle, setTemplateStyle] = useState<TemplateStyle>("official");
   const ktpRef = useRef<HTMLDivElement>(null);
 
@@ -99,7 +111,7 @@ export function GeneratorPage() {
           {/* Form & Actions Container */}
           <div className="w-full flex flex-col gap-8 w-full z-10">
             {!isGenerating && !ktpData && <ExampleCard onUseExample={generate} disabled={isGenerating} />}
-            <CharacterForm onSubmit={generate} isLoading={isGenerating} />
+            <CharacterForm onSubmit={generate} onRegenerate={regenerate} canRegenerate={canRegenerate} isLoading={isGenerating} />
             
             {/* Template Selector Card */}
             <div className="w-full">

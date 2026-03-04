@@ -29,6 +29,7 @@ export function useGenerator() {
   const [ktpData, setKtpData] = useState<KTPData | null>(null);
   const [ktpPhoto, setKtpPhoto] = useState<string | null>(null);
   const [characterName, setCharacterName] = useState<string>("");
+  const [lastInput, setLastInput] = useState<CharacterInput | null>(null);
   const [imageRetryCount, setImageRetryCount] = useState(0);
 
   const generationTokenRef = useRef(0);
@@ -227,6 +228,7 @@ export function useGenerator() {
       setKtpPhoto(null);
       setImageRetryCount(0);
       setCharacterName(input.name);
+      setLastInput(input);
 
       try {
         const dataResponse = await fetch("/api/generate-data", {
@@ -303,8 +305,17 @@ export function useGenerator() {
     }
   }, [ktpData?.visualPrompt, requestImageForPrompt, stopActiveRequests]);
 
+  const regenerate = useCallback(async () => {
+    if (!lastInput || isGenerating) {
+      return;
+    }
+
+    await generate(lastInput);
+  }, [generate, isGenerating, lastInput]);
+
   return {
     generate,
+    regenerate,
     retryImage,
     phase,
     isGenerating,
@@ -314,5 +325,6 @@ export function useGenerator() {
     characterName,
     imageRetryCount,
     canRetryImage: Boolean(ktpData?.visualPrompt) && !isGenerating,
+    canRegenerate: Boolean(lastInput) && !isGenerating,
   };
 }
